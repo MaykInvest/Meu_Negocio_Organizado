@@ -1,2 +1,2 @@
-# Meu_Neg-cio_Organizado
+# Meu_Negocio_Organizado
 Projecto de conclusão de curso do Senac
