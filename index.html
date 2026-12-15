@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#f3f0e8">
+    <title>Nexo Gestão · Painel administrativo</title>
+    <link rel="stylesheet" href="css/main.css" defer>
+</head>
+
+<body>
+    <div class="shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand"><span class="brand-mark">✳</span>
+                <div><strong>Nexo <em>Gestão</em></strong><small>CONTROLE INTELIGENTE</small></div>
+            </div>
+            <p class="nav-label">GERENCIAMENTO</p>
+            <nav aria-label="Navegação principal"><button class="nav active" data-page="overview">◫ <span>Visão
+                        geral</span></button><button class="nav" data-page="products">▦ <span>Produtos e
+                        custos</span></button><button class="nav" data-page="pricing">◇
+                    <span>Precificação</span></button><button class="nav" data-page="purchases">▣ <span>Compras e
+                        fornecedores</span></button><button class="nav" data-page="stock">▤
+                    <span>Estoque</span></button><button class="nav" data-page="expenses">◈
+                    <span>Despesas</span></button><button class="nav" data-page="profit">↗
+                    <span>Rentabilidade</span></button><button class="nav" data-page="goals">◎ <span>Metas e
+                        indicadores</span></button></nav>
+            <div class="sidebar-bottom"><span class="demo-dot"></span> Protótipo demonstrativo <small>Sem conexão com
+                    banco de dados</small></div>
+        </aside>
+        <div class="shade" id="shade"></div>
+        <div class="main">
+            <header class="topbar">
+                <div class="top-left"><button class="icon-button menu-button" id="menuButton"
+                        aria-label="Abrir menu">☰</button><span class="breadcrumb">Painel administrativo <span>/</span>
+                        <b id="breadcrumb">Visão geral</b></span></div>
+                <div class="top-actions"><label class="top-search">⌕ <input id="quickSearch"
+                            placeholder="Buscar produto..." aria-label="Buscar produto"></label><button
+                        class="icon-button" id="themeButton" aria-label="Alternar tema" title="Alternar tema">☾</button>
+                    <div class="avatar" title="Perfil demonstrativo">AD</div>
+                </div>
+            </header>
+            <main id="content" tabindex="-1"></main>
+            <footer>© <span id="year"></span> Nexo Gestão · Ambiente de demonstração · Valores fictícios</footer>
+        </div>
+    </div>
+    <div class="modal-backdrop" id="modal" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-heading">
+                <h2 id="modalTitle">Novo registro</h2><button class="icon-button" id="closeModal"
+                    aria-label="Fechar">×</button>
+            </div>
+            <form id="modalForm">
+                <div id="modalFields" class="form-grid"></div>
+                <div class="modal-actions"><button type="button" class="button ghost"
+                        id="cancelModal">Cancelar</button><button type="submit" class="button primary">Salvar
+                        registro</button></div>
+            </form>
+        </div>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="js/main.js"></script>
+</body>
+
+</html>
