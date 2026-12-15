@@ -1,0 +1,24 @@
+# Credenciais e variáveis de ambiente (NUNCA enviar ao GitHub)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Ambientes virtuais
+venv/
+.venv/
+env/
+
+# Bancos locais (SQLite)
+*.db
+*.sqlite3
+
+# Editor e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
