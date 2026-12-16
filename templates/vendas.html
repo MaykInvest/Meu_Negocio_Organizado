@@ -1,0 +1,111 @@
+{#
+============================================================
+vendas.html  ->  PÁGINA VENDAS (endereço "/vendas")
+Recebe do app.py: vendas (lista) e total
+
+MAPA DESTE ARQUIVO (de cima para baixo):
+  1. Início do HTML e link do CSS
+  2. Menu lateral
+  3. Barra do topo
+  4. Conteúdo: título e tabela de vendas
+  5. Rodapé
+
+Dois tipos de comentário neste arquivo:
+  Comentário do Jinja (chaves com cerquilha): NÃO vai para o navegador
+  Comentário do HTML (setinhas com dois traços): vai para o navegador
+Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um comentário do Jinja.
+============================================================
+#}
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Vendas · Meu Negócio Organizado</title>
+    <!-- Liga o CSS. url_for monta o caminho certo até static/main.css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
+</head>
+
+<body>
+    <div class="shell">
+
+        <!-- ================= 2. MENU LATERAL ================= -->
+        {# ATENÇÃO: este menu é IGUAL nas 3 páginas (produtos, vendas, financeiro).
+           Se mudar o menu aqui, mude também nos outros 2 arquivos.
+           Em cada página, só o link da PRÓPRIA página tem a classe "active" (item destacado). #}
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark">✳</span>
+                <div><strong>Nexo <em>Gestão</em></strong><small>CONTROLE INTELIGENTE</small></div>
+            </div>
+
+            <p class="nav-label">GERENCIAMENTO</p>
+
+            <nav aria-label="Navegação principal">
+                <a class="nav" href="{{ url_for('produtos') }}">▦<span>Produtos</span></a>
+                <a class="nav active" href="{{ url_for('vendas') }}">↗<span>Vendas</span></a>
+                <a class="nav" href="{{ url_for('financeiro') }}">◈<span>Financeiro</span></a>
+            </nav>
+        </aside>
+
+        <div class="main">
+
+            <!-- ================= 3. BARRA DO TOPO ================= -->
+            <header class="topbar">
+                <span class="breadcrumb">Painel administrativo <span>/</span> <b>Vendas</b></span>
+            </header>
+
+            <!-- ================= 4. CONTEÚDO ================= -->
+            <main>
+
+                <!-- Título da página -->
+                <div class="heading">
+                    <div>
+                        <p class="eyebrow">COMERCIAL</p>
+                        <h1>Vendas</h1>
+                        <p class="muted">Tudo o que foi vendido.</p>
+                    </div>
+                </div>
+
+                <!-- Tabela de vendas (.panel = caixa branca) -->
+                <section class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2>Vendas registradas</h2>
+                            <p>{{ vendas|length }} vendas · total {{ total|brl }}</p>   {# |length conta a lista | |brl formata o dinheiro #}
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Data</th><th>Cliente</th><th>Produto</th><th>Qtd.</th><th>Preço</th><th>Total</th></tr>
+                            </thead>
+                            <tbody>
+                                {# FOR: repete a linha <tr> para cada venda. v = a venda da volta atual. #}
+                                {% for v in vendas %}
+                                <tr>
+                                    <td>{{ v.data }}</td>
+                                    <td><strong>{{ v.cliente }}</strong></td>
+                                    <td>{{ v.produto }}</td>
+                                    <td>{{ v.quantidade }}</td>
+                                    <td>{{ v.preco|brl }}</td>
+                                    <td><strong>{{ (v.quantidade * v.preco)|brl }}</strong></td>   {# conta feita aqui: quantidade x preço #}
+                                </tr>
+                                {# ELSE do for: roda quando a lista está vazia #}
+                                {% else %}
+                                <tr><td colspan="6" class="empty">Nenhuma venda registrada ainda.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </main>
+
+            <!-- ================= 5. RODAPÉ ================= -->
+            <footer>© Meu Negócio Organizado</footer>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,24 +1,7 @@
-# Credenciais e variáveis de ambiente (NUNCA enviar ao GitHub)
+# Segredos: NUNCA enviar para o Git
 .env
-.env.*
-!.env.example
 
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-
-# Ambientes virtuais
+# Ambiente virtual e arquivos gerados pelo Python
 venv/
-.venv/
-env/
-
-# Bancos locais (SQLite)
-*.db
-*.sqlite3
-
-# Editor e sistema
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
+__pycache__/
+*.pyc

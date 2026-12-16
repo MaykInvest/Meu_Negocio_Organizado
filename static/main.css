@@ -803,3 +803,21 @@ tbody tr:last-child td {
         grid-template-columns: 1fr
     }
 }
+
+/* ============================================================
+   ADICIONADO (site sem JavaScript)
+   ============================================================ */
+
+/* Os links <a> do menu ficam sem sublinhado */
+a.nav { text-decoration: none; }
+
+/* CELULAR: sem JavaScript o menu lateral nao consegue abrir.
+   Entao, em telas pequenas, o menu vira uma faixa no topo da pagina. */
+@media (max-width: 760px) {
+    .sidebar { position: static; transform: none; width: 100%; padding: 14px; }
+    .sidebar .brand { padding-bottom: 14px; }
+    .sidebar .nav-label, .sidebar .sidebar-bottom { display: none; }
+    .sidebar nav { grid-template-columns: repeat(3, 1fr); }
+    .shell { flex-direction: column; }
+    .nav { padding: 10px; justify-content: center; }
+}

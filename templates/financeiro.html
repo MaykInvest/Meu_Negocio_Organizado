@@ -1,0 +1,130 @@
+{#
+============================================================
+financeiro.html  ->  PÁGINA FINANCEIRO (endereço "/financeiro")
+Recebe do app.py: receita, custos, despesas, resultado (números)
+                  e lista_despesas (lista)
+
+MAPA DESTE ARQUIVO (de cima para baixo):
+  1. Início do HTML e link do CSS
+  2. Menu lateral
+  3. Barra do topo
+  4. Conteúdo: título, 4 cartões e tabela de despesas
+  5. Rodapé
+
+Dois tipos de comentário neste arquivo:
+  Comentário do Jinja (chaves com cerquilha): NÃO vai para o navegador
+  Comentário do HTML (setinhas com dois traços): vai para o navegador
+Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um comentário do Jinja.
+============================================================
+#}
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Financeiro · Meu Negócio Organizado</title>
+    <!-- Liga o CSS. url_for monta o caminho certo até static/main.css -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
+</head>
+
+<body>
+    <div class="shell">
+
+        <!-- ================= 2. MENU LATERAL ================= -->
+        {# ATENÇÃO: este menu é IGUAL nas 3 páginas (produtos, vendas, financeiro).
+           Se mudar o menu aqui, mude também nos outros 2 arquivos.
+           Em cada página, só o link da PRÓPRIA página tem a classe "active" (item destacado). #}
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark">✳</span>
+                <div><strong>Nexo <em>Gestão</em></strong><small>CONTROLE INTELIGENTE</small></div>
+            </div>
+
+            <p class="nav-label">GERENCIAMENTO</p>
+
+            <nav aria-label="Navegação principal">
+                <a class="nav" href="{{ url_for('produtos') }}">▦<span>Produtos</span></a>
+                <a class="nav" href="{{ url_for('vendas') }}">↗<span>Vendas</span></a>
+                <a class="nav active" href="{{ url_for('financeiro') }}">◈<span>Financeiro</span></a>
+            </nav>
+        </aside>
+
+        <div class="main">
+
+            <!-- ================= 3. BARRA DO TOPO ================= -->
+            <header class="topbar">
+                <span class="breadcrumb">Painel administrativo <span>/</span> <b>Financeiro</b></span>
+            </header>
+
+            <!-- ================= 4. CONTEÚDO ================= -->
+            <main>
+
+                <!-- Título da página -->
+                <div class="heading">
+                    <div>
+                        <p class="eyebrow">CONTROLE FINANCEIRO</p>
+                        <h1>Financeiro</h1>
+                        <p class="muted">Quanto entrou, quanto saiu e quanto sobrou.</p>
+                    </div>
+                </div>
+
+                <!-- Cartões: receita, custos, despesas e resultado (.metrics = grade, .metric = cartão) -->
+                <div class="metrics">
+                    <article class="metric">
+                        <div class="metric-label"><span>Receita</span><i>▥</i></div>
+                        <strong>{{ receita|brl }}</strong>   {# |brl = mostra como R$ 1.234,50 #}
+                        <small>Total vendido</small>
+                    </article>
+                    <article class="metric">
+                        <div class="metric-label"><span>Custos</span><i>▣</i></div>
+                        <strong>{{ custos|brl }}</strong>
+                        <small>Custo do que foi vendido</small>
+                    </article>
+                    <article class="metric">
+                        <div class="metric-label"><span>Despesas</span><i>◈</i></div>
+                        <strong>{{ despesas|brl }}</strong>
+                        <small>Internet, anúncios...</small>
+                    </article>
+                    <article class="metric">
+                        <div class="metric-label"><span>Resultado</span><i>◎</i></div>
+                        <strong>{{ resultado|brl }}</strong>
+                        <small>Receita - custos - despesas</small>
+                    </article>
+                </div>
+
+                <!-- Tabela de despesas (.panel = caixa branca) -->
+                <section class="panel">
+                    <div class="panel-head">
+                        <div><h2>Despesas</h2><p>{{ lista_despesas|length }} lançamentos</p></div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Descrição</th><th>Tipo</th><th>Valor</th></tr>
+                            </thead>
+                            <tbody>
+                                {# FOR: repete a linha <tr> para cada despesa. d = a despesa da volta atual. #}
+                                {% for d in lista_despesas %}
+                                <tr>
+                                    <td><strong>{{ d.descricao }}</strong></td>
+                                    <td>{{ d.tipo }}</td>
+                                    <td>{{ d.valor|brl }}</td>
+                                </tr>
+                                {# ELSE do for: roda quando a lista está vazia #}
+                                {% else %}
+                                <tr><td colspan="3" class="empty">Nenhuma despesa lançada ainda.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </main>
+
+            <!-- ================= 5. RODAPÉ ================= -->
+            <footer>© Meu Negócio Organizado</footer>
+        </div>
+    </div>
+</body>
+
+</html>
