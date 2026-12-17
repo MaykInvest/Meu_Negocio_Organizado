@@ -67,6 +67,137 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                     </div>
                 </div>
 
+                <!-- CADASTRO DE CLIENTES -->
+<!-- CADASTRO DE CLIENTES -->
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Cadastrar cliente</h2>
+            <p>Dados pessoais e endereço do cliente.</p>
+        </div>
+    </div>
+
+    <form action="{{ url_for('cadastrar_cliente') }}"
+          method="POST" class="form-block">
+
+        <h3>Dados pessoais</h3>
+
+        <div class="form-grid">
+
+            <label>
+                Nome completo
+                <input class="field" type="text" name="nome"
+                       placeholder="Nome do cliente" required>
+            </label>
+
+            <label>
+                CPF
+                <input class="field" type="text" name="cpf"
+                       placeholder="000.000.000-00">
+            </label>
+
+            <label>
+                Telefone
+                <input class="field" type="tel" name="telefone"
+                       placeholder="(84) 99999-9999" required>
+            </label>
+
+            <label>
+                Data de nascimento
+                <input class="field" type="date"
+                       name="data_nascimento">
+            </label>
+
+        </div>
+
+        <h3>Endereço</h3>
+
+        <div class="form-grid">
+
+            <label>
+                CEP
+                <input class="field" type="text" name="cep"
+                       id="cep" placeholder="00000-000"
+                       maxlength="9" onblur="buscarCEP()">
+            </label>
+
+            <label>
+                Rua / Logradouro
+                <input class="field" type="text" name="rua"
+                       id="rua" placeholder="Nome da rua">
+            </label>
+
+            <label>
+                Número
+                <input class="field" type="text" name="numero"
+                       placeholder="Número">
+            </label>
+
+            <label>
+                Bairro
+                <input class="field" type="text" name="bairro"
+                       id="bairro" placeholder="Bairro">
+            </label>
+
+            <label>
+                Cidade
+                <input class="field" type="text" name="cidade"
+                       id="cidade" placeholder="Cidade">
+            </label>
+
+            <label>
+                Estado (UF)
+                <input class="field" type="text" name="estado"
+                       id="estado" placeholder="RN" maxlength="2">
+            </label>
+
+            <label>
+                Complemento
+                <input class="field" type="text" name="complemento"
+                       placeholder="Apartamento, referência etc.">
+            </label>
+
+        </div>
+
+        <button class="button primary" type="submit">
+            Cadastrar cliente
+        </button>
+
+    </form>
+</section>
+
+<script>
+async function buscarCEP() {
+    const campoCEP = document.getElementById("cep");
+    const cep = campoCEP.value.replace(/\D/g, "");
+
+    if (cep.length !== 8) return;
+
+    try {
+        const resposta = await fetch(
+            `https://viacep.com.br/ws/${cep}/json/`
+        );
+
+        if (!resposta.ok) throw new Error("Erro na consulta");
+
+        const dados = await resposta.json();
+
+        if (dados.erro) {
+            alert("CEP não encontrado.");
+            return;
+        }
+
+        document.getElementById("rua").value = dados.logradouro || "";
+        document.getElementById("bairro").value = dados.bairro || "";
+        document.getElementById("cidade").value = dados.localidade || "";
+        document.getElementById("estado").value = dados.uf || "";
+
+    } catch (erro) {
+        alert("Não foi possível consultar o CEP.");
+    }
+}
+</script>
+
                 <!-- Tabela de vendas (.panel = caixa branca) -->
                 <section class="panel">
                     <div class="panel-head">

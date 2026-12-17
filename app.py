@@ -8,7 +8,7 @@
 import os                                       # ler as variáveis do .env
 
 from dotenv import load_dotenv                  # lê o arquivo .env
-from flask import Flask, render_template        # Flask = o app | render_template = abre um HTML da pasta templates/
+from flask import Flask, render_template, request, redirect, url_for       # Flask = o app | render_template = abre um HTML da pasta templates/
 from supabase import create_client              # cria a conexão com o Supabase
 
 
@@ -111,6 +111,47 @@ def financeiro():
                            resultado=receita - custos - despesas,           # o que sobra (ou falta)
                            lista_despesas=despesas_lista)
 
+# ALTERAÇÕES: CRIAÇÃO DE ROTA DE CADASTRO
+# ---------- CADASTRAR CLIENTE ----------
+@app.route("/clientes/cadastrar", methods=["POST"])
+def cadastrar_cliente():
+
+    nome = request.form.get("nome", "").strip()
+    cpf = request.form.get("cpf", "").strip()
+    telefone = request.form.get("telefone", "").strip()
+    data_nascimento = request.form.get("data_nascimento") or None
+
+    cep = request.form.get("cep", "").strip()
+    rua = request.form.get("rua", "").strip()
+    numero = request.form.get("numero", "").strip()
+    bairro = request.form.get("bairro", "").strip()
+    cidade = request.form.get("cidade", "").strip()
+    estado = request.form.get("estado", "").strip().upper()
+    complemento = request.form.get("complemento", "").strip()
+
+    if not nome or not telefone:
+        return "Nome e telefone são obrigatórios.", 400
+
+    try:
+        supabase.table("clientes_loja").insert({
+            "nome": nome,
+            "cpf": cpf or None,
+            "telefone": telefone,
+            "data_nascimento": data_nascimento,
+            "cep": cep or None,
+            "rua": rua or None,
+            "numero": numero or None,
+            "bairro": bairro or None,
+            "cidade": cidade or None,
+            "estado": estado or None,
+            "complemento": complemento or None
+        }).execute()
+
+        return redirect(url_for("vendas"))
+
+    except Exception as erro:
+        print("Erro ao cadastrar cliente:", erro)
+        return "Não foi possível cadastrar o cliente.", 500
 
 # ---------- INÍCIO DO SERVIDOR ----------
 if __name__ == "__main__":
