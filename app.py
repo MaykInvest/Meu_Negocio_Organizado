@@ -39,6 +39,7 @@ def listar_produtos():
 
     # Converte as colunas do banco para o formato do site. "or 0" evita erro se a coluna estiver vazia (NULL)
     return [{"nome": l["nome"],
+             "marca": l["marca"],
              "custo": (l["custo_compra"] or 0) + (l["custo_embalagem_insumos"] or 0),   # custo total do produto
              "preco": l["preco_venda"] or 0,
              "estoque": l["quantidade_estoque"] or 0,
