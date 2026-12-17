@@ -92,21 +92,6 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                     </article>
                 </div>
 
-                <!-- GRÁFICO: evolução dos quatro indicadores nos últimos 12 meses -->
-                <section class="panel chart-panel">
-                    <div class="panel-head">
-                        <div>
-                            <h2>Evolução financeira mensal</h2>
-                            <p>Receita, custos, despesas e resultado dos últimos 12 meses.</p>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="graficoFinanceiro" role="img"
-                                aria-label="Gráfico de linhas com receita, custos, despesas e resultado por mês">
-                        </canvas>
-                    </div>
-                </section>
-
                 <!-- Tabela de despesas (.panel = caixa branca) -->
                 <section class="panel">
                     <div class="panel-head">
@@ -140,93 +125,6 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
             <footer>© Meu Negócio Organizado</footer>
         </div>
     </div>
-    <!-- Chart.js é a biblioteca que desenha o gráfico no navegador. -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <script>
-        // Recebe do Python os dados mensais já calculados.
-        const historicoFinanceiro = {{ historico | tojson }};
-
-        // Encontra o espaço (canvas) onde o gráfico será desenhado.
-        const areaDoGrafico = document.getElementById("graficoFinanceiro");
-
-        // Cria o gráfico de linhas com quatro séries de cores diferentes.
-        new Chart(areaDoGrafico, {
-            type: "line",
-            data: {
-                labels: historicoFinanceiro.labels,
-                datasets: [
-                    {
-                        label: "Receita",
-                        data: historicoFinanceiro.receita,
-                        borderColor: "#26865b",
-                        backgroundColor: "#26865b",
-                        tension: 0.3
-                    },
-                    {
-                        label: "Custos",
-                        data: historicoFinanceiro.custos,
-                        borderColor: "#e09b36",
-                        backgroundColor: "#e09b36",
-                        tension: 0.3
-                    },
-                    {
-                        label: "Despesas",
-                        data: historicoFinanceiro.despesas,
-                        borderColor: "#d65b55",
-                        backgroundColor: "#d65b55",
-                        tension: 0.3
-                    },
-                    {
-                        label: "Resultado",
-                        data: historicoFinanceiro.resultado,
-                        borderColor: "#3979c6",
-                        backgroundColor: "#3979c6",
-                        tension: 0.3
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: {
-                    mode: "index",
-                    intersect: false
-                },
-                plugins: {
-                    legend: {
-                        position: "bottom"
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(contexto) {
-                                const valor = contexto.parsed.y ?? 0;
-                                return contexto.dataset.label + ": " +
-                                    valor.toLocaleString("pt-BR", {
-                                        style: "currency",
-                                        currency: "BRL"
-                                    });
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            callback: function(valor) {
-                                return Number(valor).toLocaleString("pt-BR", {
-                                    style: "currency",
-                                    currency: "BRL",
-                                    maximumFractionDigits: 0
-                                });
-                            }
-                        }
-                    }
-                }
-            }
-        });
-    </script>
 </body>
 
 </html>
