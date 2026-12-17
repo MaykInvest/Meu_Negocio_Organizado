@@ -100,14 +100,13 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                     <div class="table-wrap">
                         <table>
                             <thead>
-                                <tr><th>Produto</th><th>Marca</th><th>Custo</th><th>Preço</th><th>Estoque</th><th>Situação</th></tr>
+                                <tr><th>Produto</th><th>Custo</th><th>Preço</th><th>Estoque</th><th>Situação</th></tr>
                             </thead>
                             <tbody>
                                 {# FOR: repete a linha <tr> para cada produto. p = o produto da volta atual. #}
                                 {% for p in produtos %}
                                 <tr>
                                     <td><strong>{{ p.nome }}</strong></td>
-                                    <td>{{ p.marca }}</td>
                                     <td>{{ p.custo|brl }}</td>
                                     <td>{{ p.preco|brl }}</td>
                                     <td>{{ p.estoque }} un.</td>
