@@ -1,19 +1,19 @@
 {#
 ============================================================
-financeiro.html  ->  PÁGINA FINANCEIRO (endereço "/financeiro")
+financeiro.html -> PÁGINA FINANCEIRO (endereço "/financeiro")
 Recebe do app.py: receita, custos, despesas, resultado (números)
-                  e lista_despesas (lista)
+e lista_despesas (lista)
 
 MAPA DESTE ARQUIVO (de cima para baixo):
-  1. Início do HTML e link do CSS
-  2. Menu lateral
-  3. Barra do topo
-  4. Conteúdo: título, 4 cartões e tabela de despesas
-  5. Rodapé
+1. Início do HTML e link do CSS
+2. Menu lateral
+3. Barra do topo
+4. Conteúdo: título, 4 cartões e tabela de despesas
+5. Rodapé
 
 Dois tipos de comentário neste arquivo:
-  Comentário do Jinja (chaves com cerquilha): NÃO vai para o navegador
-  Comentário do HTML (setinhas com dois traços): vai para o navegador
+Comentário do Jinja (chaves com cerquilha): NÃO vai para o navegador
+Comentário do HTML (setinhas com dois traços): vai para o navegador
 Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um comentário do Jinja.
 ============================================================
 #}
@@ -33,8 +33,8 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
 
         <!-- ================= 2. MENU LATERAL ================= -->
         {# ATENÇÃO: este menu é IGUAL nas 3 páginas (produtos, vendas, financeiro).
-           Se mudar o menu aqui, mude também nos outros 2 arquivos.
-           Em cada página, só o link da PRÓPRIA página tem a classe "active" (item destacado). #}
+        Se mudar o menu aqui, mude também nos outros 2 arquivos.
+        Em cada página, só o link da PRÓPRIA página tem a classe "active" (item destacado). #}
         <aside class="sidebar">
             <div class="brand"><span class="brand-mark">✳</span>
                 <div><strong>Nexo <em>Gestão</em></strong><small>CONTROLE INTELIGENTE</small></div>
@@ -72,7 +72,7 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                 <div class="metrics">
                     <article class="metric">
                         <div class="metric-label"><span>Receita</span><i>▥</i></div>
-                        <strong>{{ receita|brl }}</strong>   {# |brl = mostra como R$ 1.234,50 #}
+                        <strong>{{ receita|brl }}</strong> {# |brl = mostra como R$ 1.234,50 #}
                         <small>Total vendido</small>
                     </article>
                     <article class="metric">
@@ -92,19 +92,42 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                     </article>
                 </div>
 
+                <!-- GRÁFICO DE EVOLUÇÃO FINANCEIRA -->
+                <section class="panel chart-panel">
+
+                    <div class="panel-head">
+                        <div>
+                            <h2>Evolução financeira mensal</h2>
+                            <p>Receita, custos, despesas e resultado dos últimos 12 meses.</p>
+                        </div>
+                    </div>
+
+                    <div style="position: relative; width: 100%; height: 340px;">
+                        <canvas id="graficoFinanceiro"></canvas>
+                    </div>
+
+                </section>
+
                 <!-- Tabela de despesas (.panel = caixa branca) -->
                 <section class="panel">
                     <div class="panel-head">
-                        <div><h2>Despesas</h2><p>{{ lista_despesas|length }} lançamentos</p></div>
+                        <div>
+                            <h2>Despesas</h2>
+                            <p>{{ lista_despesas|length }} lançamentos</p>
+                        </div>
                     </div>
                     <div class="table-wrap">
                         <table>
                             <thead>
-                                <tr><th>Descrição</th><th>Tipo</th><th>Valor</th></tr>
+                                <tr>
+                                    <th>Descrição</th>
+                                    <th>Tipo</th>
+                                    <th>Valor</th>
+                                </tr>
                             </thead>
                             <tbody>
                                 {# FOR: repete a linha <tr> para cada despesa. d = a despesa da volta atual. #}
-                                {% for d in lista_despesas %}
+                                    {% for d in lista_despesas %}
                                 <tr>
                                     <td><strong>{{ d.descricao }}</strong></td>
                                     <td>{{ d.tipo }}</td>
@@ -112,12 +135,15 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                                 </tr>
                                 {# ELSE do for: roda quando a lista está vazia #}
                                 {% else %}
-                                <tr><td colspan="3" class="empty">Nenhuma despesa lançada ainda.</td></tr>
+                                <tr>
+                                    <td colspan="3" class="empty">Nenhuma despesa lançada ainda.</td>
+                                </tr>
                                 {% endfor %}
                             </tbody>
                         </table>
                     </div>
                 </section>
+
 
             </main>
 
@@ -126,5 +152,128 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
         </div>
     </div>
 </body>
+
+
+<!-- Biblioteca responsável pelos gráficos -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+    // Recebe os dados enviados pelo Python
+    const historicoFinanceiro = {{ historico | tojson }};
+
+    // Localiza o espaço onde o gráfico será desenhado
+    const areaDoGrafico = document.getElementById("graficoFinanceiro");
+
+    // Cria o gráfico
+    new Chart(areaDoGrafico, {
+
+        // Define o tipo de gráfico
+        type: "line",
+
+        // Dados utilizados no gráfico
+        data: {
+
+            // Meses apresentados no eixo horizontal
+            labels: historicoFinanceiro.labels,
+
+            // Quatro linhas financeiras
+            datasets: [
+
+                {
+                    label: "Receita",
+                    data: historicoFinanceiro.receita,
+                    borderColor: "#26865b",
+                    backgroundColor: "#26865b",
+                    tension: 0.3
+                },
+
+                {
+                    label: "Custos",
+                    data: historicoFinanceiro.custos,
+                    borderColor: "#e09b36",
+                    backgroundColor: "#e09b36",
+                    tension: 0.3
+                },
+
+                {
+                    label: "Despesas",
+                    data: historicoFinanceiro.despesas,
+                    borderColor: "#d65b55",
+                    backgroundColor: "#d65b55",
+                    tension: 0.3
+                },
+
+                {
+                    label: "Resultado",
+                    data: historicoFinanceiro.resultado,
+                    borderColor: "#3979c6",
+                    backgroundColor: "#3979c6",
+                    tension: 0.3
+                }
+
+            ]
+        },
+
+        // Configurações visuais
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                mode: "index",
+                intersect: false
+            },
+
+            plugins: {
+
+                // Legenda abaixo do gráfico
+                legend: {
+                    position: "bottom"
+                },
+
+                // Valores em reais ao passar o mouse
+                tooltip: {
+                    callbacks: {
+                        label: function (contexto) {
+
+                            const valor = contexto.parsed.y ?? 0;
+
+                            return contexto.dataset.label + ": " +
+                                valor.toLocaleString("pt-BR", {
+                                    style: "currency",
+                                    currency: "BRL"
+                                });
+                        }
+                    }
+                }
+            },
+
+            // Configuração do eixo vertical
+            scales: {
+
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        callback: function (valor) {
+
+                            return Number(valor).toLocaleString("pt-BR", {
+                                style: "currency",
+                                currency: "BRL",
+                                maximumFractionDigits: 0
+                            });
+
+                        }
+                    }
+                }
+
+            }
+        }
+    });
+
+</script>
+
 
 </html>

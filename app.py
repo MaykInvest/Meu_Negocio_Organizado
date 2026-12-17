@@ -10,7 +10,7 @@ import os                                       # ler as variáveis do .env
 from dotenv import load_dotenv                  # lê o arquivo .env
 from flask import Flask, render_template, request, redirect, url_for       # Flask = o app | render_template = abre um HTML da pasta templates/
 from supabase import create_client              # cria a conexão com o Supabase
-
+from datetime import date
 
 # ============================================================
 # 1) CONEXÃO COM O SUPABASE
@@ -62,8 +62,18 @@ def listar_vendas():
 # TODO (equipe): troque pelo banco. Formato: descricao, tipo ("Fixa" ou "Variável"), valor
 def listar_despesas():
     return [
-        {"descricao": "Internet",           "tipo": "Fixa",     "valor": 80.00},
-        {"descricao": "Anúncios Instagram", "tipo": "Variável", "valor": 40.00},
+        {
+            "descricao": "Internet",
+            "tipo": "Fixa",
+            "valor": 80.00,
+            "data": "2026-12-01"
+        },
+        {
+            "descricao": "Anúncios Instagram",
+            "tipo": "Variável",
+            "valor": 40.00,
+            "data": "2026-12-10"
+        },
     ]
 
 
@@ -80,6 +90,8 @@ def brl(valor):
 # ============================================================
 # 4) PÁGINAS: cada função busca os dados, faz as contas e abre o HTML
 # ============================================================
+
+
 
 # ---------- PRODUTOS (e estoque)  ->  "/"  ->  templates/produtos.html ----------
 @app.route("/")
@@ -103,13 +115,211 @@ def vendas():
 # ---------- FINANCEIRO  ->  "/financeiro"  ->  templates/financeiro.html ----------
 @app.route("/financeiro")
 def financeiro():
-    vendas_lista, despesas_lista = listar_vendas(), listar_despesas()
-    receita = sum(v["quantidade"] * v["preco"] for v in vendas_lista)       # tudo que entrou nas vendas
-    custos = sum(v["quantidade"] * v["custo"] for v in vendas_lista)        # custo do que foi vendido
-    despesas = sum(d["valor"] for d in despesas_lista)                      # internet, anúncios...
-    return render_template("financeiro.html", receita=receita, custos=custos, despesas=despesas,
-                           resultado=receita - custos - despesas,           # o que sobra (ou falta)
-                           lista_despesas=despesas_lista)
+
+    # Busca as vendas e despesas
+    vendas_lista = listar_vendas()
+    despesas_lista = listar_despesas()
+
+    # Calcula os valores financeiros
+    receita = sum(
+        v["quantidade"] * v["preco"]
+        for v in vendas_lista
+    )
+
+    custos = sum(
+        v["quantidade"] * v["custo"]
+        for v in vendas_lista
+    )
+
+    despesas = sum(
+        d["valor"]
+        for d in despesas_lista
+    )
+
+    # Prepara os dados dos últimos 12 meses
+    historico = gerar_historico_financeiro(
+        vendas_lista,
+        despesas_lista
+    )
+
+    # Envia todas as informações para o HTML
+    return render_template(
+        "financeiro.html",
+        receita=receita,
+        custos=custos,
+        despesas=despesas,
+        resultado=receita - custos - despesas,
+        lista_despesas=despesas_lista,
+        historico=historico
+    )
+
+# ---------- GRÁFICO FINANCEIRO: soma os valores de cada mês ----------
+def gerar_historico_financeiro(vendas_lista, despesas_lista):
+    # Monta os últimos 12 meses, incluindo o mês atual.
+    hoje = date.today()
+    primeiro_mes = date(hoje.year, hoje.month, 1)
+    meses = []
+    for deslocamento in range(11, -1, -1):
+        ano = primeiro_mes.year
+        mes = primeiro_mes.month - deslocamento
+        while mes <= 0:
+            mes += 12
+            ano -= 1
+        meses.append(date(ano, mes, 1))
+
+    # Cria um espaço com zero para cada indicador em cada mês.
+    historico = {
+        mes.strftime("%Y-%m"): {"receita": 0, "custos": 0, "despesas": 0}
+        for mes in meses
+    }
+
+    # Soma vendas no mês da data da venda.
+    for venda in vendas_lista:
+        try:
+            mes = date.fromisoformat(venda["data"]).strftime("%Y-%m")
+            if mes in historico:
+                historico[mes]["receita"] += venda["quantidade"] * venda["preco"]
+                historico[mes]["custos"] += venda["quantidade"] * venda["custo"]
+        except (KeyError, TypeError, ValueError):
+            # Se uma venda estiver sem data válida, ela não entra na série mensal.
+            continue
+
+    # Soma despesas no mês da data do lançamento.
+    for despesa in despesas_lista:
+        try:
+            mes = date.fromisoformat(despesa["data"]).strftime("%Y-%m")
+            if mes in historico:
+                historico[mes]["despesas"] += despesa["valor"]
+        except (KeyError, TypeError, ValueError):
+            # Despesa sem data válida não pode ser atribuída a um mês.
+            continue
+
+    # Resultado mensal = receita - custos - despesas.
+    return {
+        "labels": [mes.strftime("%m/%Y") for mes in meses],
+        "receita": [round(historico[mes.strftime("%Y-%m")]["receita"], 2) for mes in meses],
+        "custos": [round(historico[mes.strftime("%Y-%m")]["custos"], 2) for mes in meses],
+        "despesas": [round(historico[mes.strftime("%Y-%m")]["despesas"], 2) for mes in meses],
+        "resultado": [
+            round(
+                historico[mes.strftime("%Y-%m")]["receita"]
+                - historico[mes.strftime("%Y-%m")]["custos"]
+                - historico[mes.strftime("%Y-%m")]["despesas"], 2
+            )
+            for mes in meses
+        ],
+    }
+
+    # ============================================================
+# 4) HISTÓRICO FINANCEIRO PARA O GRÁFICO
+# ============================================================
+
+def gerar_historico_financeiro(vendas_lista, despesas_lista):
+
+    # Identifica o mês e o ano atuais
+    hoje = date.today()
+
+    primeiro_mes = date(hoje.year, hoje.month, 1)
+
+    # Cria uma lista com os últimos 12 meses
+    meses = []
+
+    for deslocamento in range(11, -1, -1):
+
+        ano = primeiro_mes.year
+        mes = primeiro_mes.month - deslocamento
+
+        while mes <= 0:
+            mes += 12
+            ano -= 1
+
+        meses.append(date(ano, mes, 1))
+
+    # Cria os valores iniciais de cada mês
+    historico = {
+
+        mes.strftime("%Y-%m"): {
+            "receita": 0,
+            "custos": 0,
+            "despesas": 0
+        }
+
+        for mes in meses
+    }
+
+    # Calcula receitas e custos das vendas
+    for venda in vendas_lista:
+
+        try:
+
+            mes = date.fromisoformat(
+                venda["data"]
+            ).strftime("%Y-%m")
+
+            if mes in historico:
+
+                historico[mes]["receita"] += (
+                    venda["quantidade"] * venda["preco"]
+                )
+
+                historico[mes]["custos"] += (
+                    venda["quantidade"] * venda["custo"]
+                )
+
+        except (KeyError, TypeError, ValueError):
+            continue
+
+    # Calcula as despesas de cada mês
+    for despesa in despesas_lista:
+
+        try:
+
+            mes = date.fromisoformat(
+                despesa["data"]
+            ).strftime("%Y-%m")
+
+            if mes in historico:
+
+                historico[mes]["despesas"] += despesa["valor"]
+
+        except (KeyError, TypeError, ValueError):
+            continue
+
+    # Organiza os dados para enviar ao gráfico
+    return {
+
+        "labels": [
+            mes.strftime("%m/%Y")
+            for mes in meses
+        ],
+
+        "receita": [
+            round(historico[mes.strftime("%Y-%m")]["receita"], 2)
+            for mes in meses
+        ],
+
+        "custos": [
+            round(historico[mes.strftime("%Y-%m")]["custos"], 2)
+            for mes in meses
+        ],
+
+        "despesas": [
+            round(historico[mes.strftime("%Y-%m")]["despesas"], 2)
+            for mes in meses
+        ],
+
+        "resultado": [
+            round(
+                historico[mes.strftime("%Y-%m")]["receita"]
+                - historico[mes.strftime("%Y-%m")]["custos"]
+                - historico[mes.strftime("%Y-%m")]["despesas"],
+                2
+            )
+            for mes in meses
+        ]
+
+    }
+
 
 # ALTERAÇÕES: CRIAÇÃO DE ROTA DE CADASTRO
 # ---------- CADASTRAR CLIENTE ----------

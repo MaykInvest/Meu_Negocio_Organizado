@@ -821,3 +821,33 @@ a.nav { text-decoration: none; }
     .shell { flex-direction: column; }
     .nav { padding: 10px; justify-content: center; }
 }
+
+
+/* ============================================================
+   GRÁFICO DE EVOLUÇÃO FINANCEIRA
+   ============================================================ */
+
+/* Espaçamento do painel do gráfico */
+.chart-panel {
+    margin-bottom: 22px;
+}
+
+/* Área onde o gráfico será exibido */
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 340px;
+}
+
+/* Ajustes para celulares e telas menores */
+@media (max-width: 760px) {
+
+    .chart-container {
+        height: 280px;
+    }
+
+    .chart-panel {
+        padding: 17px;
+    }
+
+}
