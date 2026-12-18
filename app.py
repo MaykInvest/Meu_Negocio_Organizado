@@ -5,14 +5,15 @@
 #
 # MAPA  (Ctrl+F por "PÁGINA:" para pular entre as seções)
 #   0. INÍCIO             conexão com o banco + 3 ajudantes
-#   1. PÁGINA: PRODUTOS       "/"                       -> produtos.html
+#   1. PÁGINA: VISÃO GERAL    "/"                       -> index.html
+#   2. PÁGINA: PRODUTOS       "/produtos"               -> produtos.html
 #                             "/produtos/<id>/estoque"  (botão Salvar da tabela)
-#   2. PÁGINA: NOVO PRODUTO   "/produtos/novo"          -> novo_produto.html
-#   3. PÁGINA: VENDAS         "/vendas"                 -> vendas.html
+#   3. PÁGINA: NOVO PRODUTO   "/produtos/novo"          -> novo_produto.html
+#   4. PÁGINA: VENDAS         "/vendas"                 -> vendas.html
 #                             "/clientes/cadastrar"     (formulário da página)
-#   4. PÁGINA: FINANCEIRO     "/financeiro"             -> financeiro.html
+#   5. PÁGINA: FINANCEIRO     "/financeiro"             -> financeiro.html
 #                             "/adicionar_despesa" e "/excluir_despesa"
-#   5. FIM                liga o servidor
+#   6. FIM                liga o servidor
 #
 # Como cada seção funciona (o mesmo padrão em todas):
 #   função listar_...()  = busca no Supabase
@@ -22,6 +23,7 @@
 import math
 import os
 from datetime import date
+
 from dotenv import load_dotenv
 from flask import Flask, flash, redirect, render_template, request, url_for
 from postgrest.exceptions import APIError      # erro que o Supabase devolve quando recusa algo
@@ -65,10 +67,24 @@ def inteiro(texto):
 
 
 # ############################################################
-# 1. PÁGINA: PRODUTOS   ->   "/"   ->   templates/produtos.html
+# 1. PÁGINA: VISÃO GERAL   ->   "/"   ->   templates/index.html
+# ############################################################
+
+@app.route("/")
+def index():
+    # ESCREVA AQUI: busque os dados e faça as contas. Você já tem prontas, mais abaixo no arquivo:
+    #   listar_produtos()  listar_vendas()  listar_despesas()
+    # Exemplo do padrão (descomente e adapte):  total = sum(d["valor"] for d in listar_despesas())
+    # Depois envie para o HTML:  render_template("index.html", total_despesas=total)
+    return render_template("index.html")
+
+
+# ############################################################
+# 2. PÁGINA: PRODUTOS   ->   "/produtos"   ->   templates/produtos.html
 # ############################################################
 
 ESTOQUE_MINIMO = 5     # até esta quantidade o produto aparece como "Repor"
+
 
 def listar_produtos():
     linhas = supabase.table("produtos_loja").select("*").order("nome").execute().data
@@ -83,7 +99,7 @@ def listar_produtos():
             for l in linhas]
 
 
-@app.route("/")
+@app.route("/produtos")
 def produtos():
     lista = listar_produtos()
     unidades = sum(p["estoque"] for p in lista)                       # total de unidades
@@ -116,7 +132,7 @@ def atualizar_estoque(produto_id):
 
 
 # ############################################################
-# 2. PÁGINA: NOVO PRODUTO   ->   "/produtos/novo"   ->   templates/novo_produto.html
+# 3. PÁGINA: NOVO PRODUTO   ->   "/produtos/novo"   ->   templates/novo_produto.html
 # ############################################################
 
 def texto_comparavel(texto):
@@ -193,7 +209,7 @@ def novo_produto():
 
 
 # ############################################################
-# 3. PÁGINA: VENDAS   ->   "/vendas"   ->   templates/vendas.html
+# 4. PÁGINA: VENDAS   ->   "/vendas"   ->   templates/vendas.html
 # ############################################################
 
 # ATENÇÃO: dados de EXEMPLO. Enquanto não mudar, Receita, Custos e gráfico do Financeiro NÃO são reais.
@@ -206,13 +222,17 @@ def listar_vendas():
         {"data": "2026-12-12", "cliente": "Marina", "produto": "Sabonete Artesanal",       "quantidade": 5, "preco": 14.90,  "custo": 6.50},
     ]
 
+
 @app.route("/vendas")
 def vendas():
     lista = listar_vendas()
     total = sum(v["quantidade"] * v["preco"] for v in lista)
     return render_template("vendas.html", vendas=lista, total=total)
 
-CAMPOS_CLIENTE = ["nome", "cpf", "telefone", "data_nascimento", "cep", "rua", "numero", "bairro", "cidade", "estado", "complemento"]   # = nomes dos campos do formulário
+
+CAMPOS_CLIENTE = ["nome", "cpf", "telefone", "data_nascimento",
+                  "cep", "rua", "numero", "bairro", "cidade", "estado", "complemento"]   # = nomes dos campos do formulário
+
 
 @app.route("/clientes/cadastrar", methods=["POST"])
 def cadastrar_cliente():
@@ -234,11 +254,12 @@ def cadastrar_cliente():
 
 
 # ############################################################
-# 4. PÁGINA: FINANCEIRO   ->   "/financeiro"   ->   templates/financeiro.html
-# Usa também listar_vendas() (da seção 3).
+# 5. PÁGINA: FINANCEIRO   ->   "/financeiro"   ->   templates/financeiro.html
+# Usa também listar_vendas() (da seção 4).
 # ############################################################
 
 TIPOS_DESPESA = ["Fixa", "Variável"]     # os mesmos do <select> do financeiro.html
+
 
 def listar_despesas():
     linhas = supabase.table("despesas").select("*").order("id", desc=True).execute().data   # mais nova primeiro
@@ -248,6 +269,7 @@ def listar_despesas():
              "valor": float(l["valor"] or 0),
              "data": l.get("data") or (l.get("created_at") or "")[:10]}   # sem coluna de data: usa created_at
             for l in linhas]
+
 
 def historico_12_meses(vendas_lista, despesas_lista):
     """Dados do gráfico: 5 listas com 12 posições (uma por mês, do mais antigo ao atual)."""
@@ -337,7 +359,7 @@ def excluir_despesa():
 
 
 # ############################################################
-# 5. FIM  (liga o servidor)
+# 6. FIM  (liga o servidor)
 # ############################################################
 if __name__ == "__main__":
     # debug só liga com FLASK_DEBUG=1 no .env. NUNCA em produção (deixa rodar código pelo navegador).
