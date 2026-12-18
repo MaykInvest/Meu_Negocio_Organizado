@@ -818,3 +818,30 @@ tbody tr:last-child td {        /* a última linha não tem borda embaixo */
         grid-template-columns: 1fr;
     }
 }
+
+/* ----- Formulário de busca ----- */
+.busca-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+    margin: 14px 0 6px;
+}
+.busca-campo {gi
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 240px;
+}
+.busca-campo label {
+    font-size: 13px;
+    color: #6b6f78;
+}
+.busca-form select.field {
+    max-width: 260px;
+}
+.busca-form .tiny {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}

@@ -22,6 +22,7 @@
 # ============================================================
 import math
 import os
+import unicodedata
 from datetime import date
 
 from dotenv import load_dotenv
@@ -65,6 +66,12 @@ def inteiro(texto):
         return None
     return int(numero)
 
+def chave(texto):
+    """Prepara um texto para comparar na busca: sem acento, minúsculo e com espaços normalizados."""
+    sem_acento = unicodedata.normalize("NFKD", texto or "")
+    sem_acento = "".join(c for c in sem_acento if not unicodedata.combining(c))
+    return " ".join(sem_acento.casefold().split())
+
 
 # ############################################################
 # 1. PÁGINA: VISÃO GERAL   ->   "/"   ->   templates/index.html
@@ -92,22 +99,51 @@ def listar_produtos():
     return [{"id": l["id"],
              "nome": l["nome"],
              "marca": l["marca"],
+             "categoria": l["categoria"] or "Sem categoria",
              "custo": (l["custo_compra"] or 0) + (l["custo_embalagem_insumos"] or 0),
              "preco": l["preco_venda"] or 0,
              "estoque": l["quantidade_estoque"] or 0,
              "minimo": ESTOQUE_MINIMO}
             for l in linhas]
 
+def filtrar_produtos(lista, busca="", categoria=""):
+    """Devolve os produtos que contêm o texto no nome e (se escolhida) são da categoria."""
+    termo = chave(busca)                  # "" = não filtra pelo nome
+    cat = chave(categoria)                # "" = todas as categorias
+    return [p for p in lista
+            if (not termo or termo in chave(p["nome"]))
+            and (not cat or chave(p["categoria"]) == cat)]
+
+
+def url_produtos(busca="", categoria="", ancora=""):
+    """Endereço da página Produtos mantendo os filtros (usado ao salvar o estoque)."""
+    filtros = {k: v for k, v in (("busca", busca), ("categoria", categoria)) if v}
+    return url_for("produtos", _anchor=ancora or None, **filtros)
+
+
+
+@app.route("/")
 
 @app.route("/produtos")
 def produtos():
-    lista = listar_produtos()
-    unidades = sum(p["estoque"] for p in lista)                       # total de unidades
-    repor = sum(1 for p in lista if p["estoque"] <= p["minimo"])      # quantos precisam repor
-    valor_estoque = sum(p["estoque"] * p["custo"] for p in lista)     # dinheiro parado no estoque
-    return render_template("produtos.html", produtos=lista, unidades=unidades,
-                           repor=repor, valor_estoque=valor_estoque)
+    lista = listar_produtos()                                  # todos os produtos (cartões e total)
+    busca = request.args.get("busca", "").strip()              # ?busca=...
+    categoria = request.args.get("categoria", "").strip()      # ?categoria=... ("" = todas)
+    encontrados = filtrar_produtos(lista, busca, categoria)    # só os que batem com a busca
 
+    unidades = sum(p["estoque"] for p in lista)
+    repor = sum(1 for p in lista if p["estoque"] <= p["minimo"])
+    valor_estoque = sum(p["estoque"] * p["custo"] for p in lista)
+
+    return render_template("produtos.html",
+                           produtos=encontrados,                       # a TABELA usa a lista filtrada
+                           total_produtos=len(lista),                  # os CARTÕES usam o total
+                           busca=busca,
+                           categoria=categoria,
+                           categorias=listar_sugestoes()["categorias"],
+                           unidades=unidades,
+                           repor=repor,
+                           valor_estoque=valor_estoque)
 
 # Botão "Salvar" de cada linha. Define a NOVA QUANTIDADE TOTAL (tinha 10, digitou 7 -> fica 7).
 @app.route("/produtos/<int:produto_id>/estoque", methods=["POST"])
@@ -128,7 +164,9 @@ def atualizar_estoque(produto_id):
                 flash(f'Estoque de "{p["nome"]}" ({p["marca"]}) atualizado para {quantidade} un.', "sucesso")
             else:
                 flash("Não foi possível atualizar (produto não encontrado ou sem permissão de alteração no banco).", "erro")
-    return redirect(url_for("produtos") + f"#produto-{produto_id}")   # volta para a mesma linha
+    return redirect(url_produtos(request.form.get("busca", "").strip(),
+                             request.form.get("categoria", "").strip(),
+                             f"produto-{produto_id}"))
 
 
 # ############################################################

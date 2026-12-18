@@ -87,7 +87,7 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                      <!-- Produtos, produtos=lista -->
                     <article class="metric">
                         <div class="metric-label"><span>Produtos</span><i>▦</i></div>
-                        <strong>{{ produtos|length }}</strong> {# |length = quantos itens tem a lista #}
+                        <strong>{{ total_produtos }}</strong> {# |length = quantos itens tem a lista #}
                         <small>Cadastrados</small>
                     </article>
                     <!-- Unidades, unidades=unidades -->
@@ -112,67 +112,94 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                 </div>
 
                 <!-- Tabela de produtos (.panel = caixa branca) -->
-                <section class="panel">
-                    <div class="panel-head">
-                        <div>
-                            <h2>Lista de produtos</h2>
-                        </div>
-                    </div>
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Produto</th>
-                                    <th>Marca</th>
-                                    <th>Custo</th>
-                                    <th>Preço</th>
-                                    <th>Estoque</th>
-                                    <th>Situação</th>
-                                    <th>Ajustar Estoque</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {# FOR: repete a linha <tr> para cada produto. p = o produto da volta atual. #}
-                                {% for p in produtos %}
-                                {# id="produto-..." = depois de salvar o estoque, a página volta direto para esta linha #}
-                                <tr id="produto-{{ p.id }}">
-                                    <td><strong>{{ p.nome }}</strong></td>
-                                    <td>{{ p.marca }}</td>
-                                    <td>{{ p.custo|brl }}</td>
-                                    <td>{{ p.preco|brl }}</td>
-                                    <td>{{ p.estoque }} un.</td>
-                                    <td>
-                                        {# IF / ELIF / ELSE: escolhe a etiqueta pela quantidade em estoque
-                                           0 = Esgotado | até o mínimo (ESTOQUE_MINIMO no app.py) = Repor | acima = Disponível #}
-                                        {% if p.estoque <= 0 %}
-                                        <span class="tag danger">Esgotado</span>
-                                        {% elif p.estoque <= p.minimo %}
-                                        <span class="tag warn">Repor</span>
-                                        {% else %}
-                                        <span class="tag">Disponível</span>
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        {# Envia a nova quantidade para a função atualizar_estoque do app.py #}
-                                        <form method="post" action="{{ url_for('atualizar_estoque', produto_id=p.id) }}"
-                                            class="estoque-form">
-                                            <input class="field" type="number" name="quantidade" min="0" step="1"
-                                                required value="{{ p.estoque }}"
-                                                aria-label="Nova quantidade de {{ p.nome }}">
-                                            <button class="tiny" type="submit">Salvar</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                                {# ELSE do for: roda quando a lista está vazia #}
-                                {% else %}
-                                <tr>
-                                    <td colspan="7" class="empty">Nenhum produto cadastrado ainda.</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
+<section class="panel">
+    <div class="panel-head">
+        <div><h2>Lista de produtos</h2></div>
+    </div>
+
+    <!-- BUSCA: envia por GET para /?busca=...&categoria=... -->
+    <form method="get" action="{{ url_for('produtos') }}" class="busca-form" role="search">
+        <div class="busca-campo">
+            <label for="busca">Buscar pelo nome</label>
+            <input id="busca" class="field" type="search" name="busca" value="{{ busca }}"
+                   placeholder="Digite qualquer parte do nome...">
+        </div>
+        <div class="busca-campo">
+            <label for="categoria">Categoria</label>
+            <select id="categoria" class="field" name="categoria">
+                <option value="" {% if not categoria %}selected{% endif %}>Todas</option>
+                {% for c in categorias %}
+                <option value="{{ c }}" {% if c == categoria %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="tiny" type="submit">Buscar</button>
+        {% if busca or categoria %}
+        <a class="tiny" href="{{ url_for('produtos') }}">Limpar</a>
+        {% endif %}
+    </form>
+    <p class="muted">Mostrando {{ produtos|length }} de {{ total_produtos }} produtos</p>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Produto</th>
+                    <th>Marca</th>
+                    <th>Categoria</th>
+                    <th>Custo</th>
+                    <th>Preço</th>
+                    <th>Estoque</th>
+                    <th>Situação</th>
+                    <th>Ajustar Estoque</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in produtos %}
+                <tr id="produto-{{ p.id }}">
+                    <td><strong>{{ p.nome }}</strong></td>
+                    <td>{{ p.marca }}</td>
+                    <td>{{ p.categoria }}</td>
+                    <td>{{ p.custo|brl }}</td>
+                    <td>{{ p.preco|brl }}</td>
+                    <td>{{ p.estoque }} un.</td>
+                    <td>
+                        {% if p.estoque <= 0 %}
+                        <span class="tag danger">Esgotado</span>
+                        {% elif p.estoque <= p.minimo %}
+                        <span class="tag warn">Repor</span>
+                        {% else %}
+                        <span class="tag">Disponível</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post" action="{{ url_for('atualizar_estoque', produto_id=p.id) }}"
+                              class="estoque-form">
+                            <!-- guarda a busca atual para voltar a ela depois de salvar -->
+                            <input type="hidden" name="busca" value="{{ busca }}">
+                            <input type="hidden" name="categoria" value="{{ categoria }}">
+                            <input class="field" type="number" name="quantidade" min="0" step="1"
+                                   required value="{{ p.estoque }}"
+                                   aria-label="Nova quantidade de {{ p.nome }}">
+                            <button class="tiny" type="submit">Salvar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="empty">
+                        {% if busca or categoria %}
+                        Nenhum produto encontrado{% if busca %} para "{{ busca }}"{% endif %}{% if categoria %} em {{ categoria }}{% endif %}. Tente outro termo ou escolha outra categoria.
+                        {% else %}
+                        Nenhum produto cadastrado ainda.
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
 
             </main>
 
