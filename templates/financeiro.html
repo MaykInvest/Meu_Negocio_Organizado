@@ -44,9 +44,10 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
             <p class="nav-label">GERENCIAMENTO</p>
 
             <nav aria-label="Navegação principal">
+                <a class="nav active" href="{{ url_for('index') }}">◎<span>Visão geral</span></a>
                 <a class="nav" href="{{ url_for('produtos') }}">▦<span>Produtos</span></a>
                 <a class="nav" href="{{ url_for('vendas') }}">↗<span>Vendas</span></a>
-                <a class="nav active" href="{{ url_for('financeiro') }}">◈<span>Financeiro</span></a>
+                <a class="nav" href="{{ url_for('financeiro') }}">◈<span>Financeiro</span></a>
             </nav>
         </aside>
 
