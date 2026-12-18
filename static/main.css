@@ -1,88 +1,122 @@
+/* ============================================================
+   main.css  ->  A APARÊNCIA DE TODAS AS PÁGINAS
+   Ligado em cada HTML por:  <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
+
+   MAPA DESTE ARQUIVO (de cima para baixo):
+     1. Cores e fonte (variáveis)
+     2. Básico (body, botões, campos)
+     3. Estrutura da página (menu lateral, barra do topo, conteúdo, rodapé)
+     4. Título da página
+     5. Botões
+     6. Cartões de números (.metrics / .metric)
+     7. Caixas brancas (.panel) e tabelas
+     8. Etiquetas de estoque (.tag)
+     9. Formulários (produto, cliente, ajuste de estoque)
+    10. Avisos e mensagens (.alerta)
+    11. Financeiro: gráfico e despesas
+    12. Telas menores (tablet e celular)
+   ============================================================ */
+
+
+/* ============================================================
+   1. CORES E FONTE
+   Variáveis: escreva var(--primary) em vez de repetir #3e6d58.
+   Para mudar uma cor no site todo, mude só aqui.
+   ============================================================ */
 :root {
     font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     color-scheme: light;
-    --bg: #f3f0e8;
-    --surface: #fffdf9;
-    --surface2: #f8f6f0;
-    --text: #26382f;
-    --muted: #7c877e;
-    --border: #e4e4da;
-    --primary: #3e6d58;
-    --primary-hover: #2e5544;
-    --accent: #e5eee6;
-    --shadow: 0 7px 28px rgba(30, 48, 36, .045);
-    --danger: #ad574e;
-    --amber: #b18542
+    --bg: #f3f0e8;              /* fundo da página (bege claro) */
+    --surface: #fffdf9;         /* fundo das caixas brancas e do menu */
+    --surface2: #f8f6f0;        /* fundo dos campos e do cabeçalho das tabelas */
+    --text: #26382f;            /* texto principal */
+    --muted: #7c877e;           /* texto secundário (cinza) */
+    --border: #e4e4da;          /* bordas */
+    --primary: #3e6d58;         /* verde principal (botões, item ativo do menu) */
+    --primary-hover: #2e5544;   /* verde mais escuro, ao passar o mouse */
+    --accent: #e5eee6;          /* verde bem claro (fundo do item ativo, mensagens de sucesso) */
+    --shadow: 0 7px 28px rgba(30, 48, 36, .045);   /* sombra das caixas */
+    --danger: #ad574e;          /* vermelho (excluir, erros) */
+    --amber: #b18542;           /* amarelo escuro (avisos) */
 }
 
-html[data-theme=dark] {
-    color-scheme: dark;
-    --bg: #17221d;
-    --surface: #223028;
-    --surface2: #28382f;
-    --text: #e9eee7;
-    --muted: #a7b4a8;
-    --border: #3c4a3e;
-    --primary: #8fb9a0;
-    --primary-hover: #acd0b6;
-    --accent: #304b3c;
-    --shadow: 0 8px 28px rgba(0, 0, 0, .13);
-    --danger: #ef9d94;
-    --amber: #e2b66e
-}
 
+/* ============================================================
+   2. BÁSICO
+   ============================================================ */
+
+/* box-sizing: a largura de um elemento já inclui a borda e o espaçamento interno */
 * {
-    box-sizing: border-box
+    box-sizing: border-box;
 }
 
 body {
     margin: 0;
     background: var(--bg);
-    color: var(--text)
+    color: var(--text);
 }
 
+/* Botões e campos usam a mesma fonte do resto da página */
 button,
 input,
 select {
-    font: inherit
+    font: inherit;
 }
 
 button {
-    cursor: pointer
+    cursor: pointer;            /* mãozinha ao passar o mouse */
 }
 
+/* Contorno verde ao navegar pelo teclado (Tab) */
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
     outline: 3px solid #86ad99;
-    outline-offset: 2px
+    outline-offset: 2px;
 }
 
+p {
+    line-height: 1.55;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+
+/* ============================================================
+   3. ESTRUTURA DA PÁGINA
+   .shell   = tudo (menu + página)
+   .sidebar = menu lateral fixo à esquerda (248px)
+   .main    = o resto (barra do topo + conteúdo + rodapé)
+   ============================================================ */
 .shell {
     display: flex;
-    min-height: 100vh
+    min-height: 100vh;
 }
 
+/* ----- Menu lateral ----- */
 .sidebar {
-    position: fixed;
-    inset: 0 auto 0 0;
+    position: fixed;            /* não rola junto com a página */
+    inset: 0 auto 0 0;          /* grudado em cima, embaixo e na esquerda */
     width: 248px;
     background: var(--surface);
     border-right: 1px solid var(--border);
     padding: 28px 15px;
     display: flex;
     flex-direction: column;
-    z-index: 30
+    z-index: 30;
 }
 
+/* Logo "Nexo Gestão" */
 .brand {
     display: flex;
     gap: 12px;
     align-items: center;
-    padding: 0 11px 40px
+    padding: 0 11px 40px;
 }
 
-.brand-mark {
+.brand-mark {                   /* o quadradinho verde com ✳ */
     background: var(--primary);
     color: var(--surface);
     width: 39px;
@@ -90,95 +124,72 @@ select:focus-visible {
     border-radius: 11px;
     display: grid;
     place-items: center;
-    font-size: 24px
+    font-size: 24px;
 }
 
 .brand strong {
     display: block;
     font-size: 20px;
-    letter-spacing: -.7px
+    letter-spacing: -.7px;
 }
 
-.brand em {
+.brand em {                     /* a palavra "Gestão" em verde */
     font-style: normal;
-    color: var(--primary)
+    color: var(--primary);
 }
 
-.brand small {
+.brand small {                  /* "CONTROLE INTELIGENTE" */
     display: block;
     letter-spacing: 1.6px;
     color: var(--muted);
     font-size: 9px;
-    margin-top: 3px
+    margin-top: 3px;
 }
 
-.nav-label {
+.nav-label {                    /* "GERENCIAMENTO" */
     font-size: 10px;
     letter-spacing: 1.5px;
     color: var(--muted);
     font-weight: 800;
-    margin: 0 13px 15px
+    margin: 0 13px 15px;
 }
 
 .sidebar nav {
     display: grid;
-    gap: 4px
+    gap: 4px;
 }
 
+/* Cada link do menu */
 .nav {
-    border: 0;
-    background: transparent;
-    text-align: left;
     border-radius: 10px;
     padding: 13px 14px;
     color: var(--muted);
     display: flex;
     align-items: center;
     gap: 13px;
-    font-size: 14px
+    font-size: 14px;
+    text-decoration: none;      /* sem sublinhado */
 }
 
 .nav:hover {
     background: var(--surface2);
-    color: var(--text)
+    color: var(--text);
 }
 
-.nav.active {
+.nav.active {                   /* o link da página aberta */
     background: var(--accent);
     color: var(--primary);
-    font-weight: 750
+    font-weight: 750;
 }
 
-.sidebar-bottom {
-    margin-top: auto;
-    padding: 20px 11px 0;
-    border-top: 1px solid var(--border);
-    font-size: 12px;
-    font-weight: 650
-}
-
-.sidebar-bottom small {
-    display: block;
-    margin-top: 6px;
-    color: var(--muted);
-    font-weight: 400
-}
-
-.demo-dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #83ad90;
-    margin-right: 6px
-}
-
+/* ----- Parte da direita ----- */
 .main {
-    margin-left: 248px;
+    margin-left: 248px;         /* deixa espaço para o menu fixo */
     width: calc(100% - 248px);
-    min-width: 0
+    min-width: 0;
 }
 
+/* Barra do topo ("Painel administrativo / Produtos") */
 .topbar {
     height: 77px;
     background: var(--surface);
@@ -187,91 +198,48 @@ select:focus-visible {
     align-items: center;
     justify-content: space-between;
     padding: 0 36px;
-    gap: 16px
-}
-
-.top-left,
-.top-actions {
-    display: flex;
-    align-items: center;
-    gap: 15px
+    gap: 16px;
 }
 
 .breadcrumb {
     font-size: 13px;
-    color: var(--muted)
+    color: var(--muted);
 }
 
-.breadcrumb span {
-    padding: 0 9px
+.breadcrumb span {              /* as barras "/" */
+    padding: 0 9px;
 }
 
-.breadcrumb b {
-    color: var(--text)
-}
-
-.top-search {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 8px 12px;
-    color: var(--muted)
-}
-
-.top-search input {
-    background: transparent;
-    border: 0;
-    outline: none;
-    width: 170px;
+.breadcrumb b {                 /* o nome da página atual */
     color: var(--text);
-    font-size: 13px
 }
 
-.icon-button {
-    border: 1px solid var(--border);
-    background: var(--surface2);
-    color: var(--text);
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    font-size: 19px
-}
-
-.avatar {
-    height: 36px;
-    width: 36px;
-    border-radius: 50%;
-    background: var(--accent);
-    color: var(--primary);
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 12px
-}
-
+/* Área do conteúdo */
 main {
     padding: 34px 36px 60px;
     max-width: 1580px;
     margin: auto;
-    min-height: calc(100vh - 125px)
+    min-height: calc(100vh - 125px);   /* empurra o rodapé para baixo */
 }
 
 footer {
     padding: 15px 36px 25px;
     color: var(--muted);
     font-size: 11px;
-    text-align: center
+    text-align: center;
 }
 
+
+/* ============================================================
+   4. TÍTULO DA PÁGINA
+   <div class="heading"> com .eyebrow (textinho verde), <h1> e .muted (frase cinza)
+   ============================================================ */
 .heading {
     display: flex;
     justify-content: space-between;
     gap: 16px;
     align-items: center;
-    margin-bottom: 26px
+    margin-bottom: 26px;
 }
 
 .eyebrow {
@@ -279,193 +247,61 @@ footer {
     font-weight: 850;
     letter-spacing: 1.8px;
     color: var(--primary);
-    margin: 0 0 8px
+    margin: 0 0 8px;
 }
 
 h1 {
-    font-size: clamp(26px, 3vw, 34px);
+    font-size: clamp(26px, 3vw, 34px);   /* cresce com a tela, entre 26px e 34px */
     letter-spacing: -1.2px;
-    margin: 0 0 7px
+    margin: 0 0 7px;
 }
 
 h2 {
     font-size: 16px;
     margin: 0;
-    letter-spacing: -.3px
-}
-
-p {
-    line-height: 1.55
+    letter-spacing: -.3px;
 }
 
 .heading p:last-child,
 .panel-head p {
     margin: 0;
     color: var(--muted);
-    font-size: 13px
+    font-size: 13px;
 }
 
+
+/* ============================================================
+   5. BOTÕES
+   .button.primary = verde cheio | .button.ghost = branco com borda
+   .tiny = botão pequeno (Salvar do estoque)
+   ============================================================ */
 .button {
     border-radius: 9px;
     padding: 10px 15px;
     border: 1px solid var(--border);
     font-weight: 700;
     font-size: 13px;
-    white-space: nowrap
+    white-space: nowrap;
+}
+
+a.button {                      /* links <a> com cara de botão */
+    text-decoration: none;
+    display: inline-block;
 }
 
 .button.primary {
     background: var(--primary);
     border-color: var(--primary);
-    color: var(--surface)
+    color: var(--surface);
 }
 
 .button.primary:hover {
-    background: var(--primary-hover)
+    background: var(--primary-hover);
 }
 
 .button.ghost {
     background: var(--surface);
-    color: var(--text)
-}
-
-.button.danger {
-    color: var(--danger);
-    background: transparent
-}
-
-.metrics {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 22px
-}
-
-.metric,
-.panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    box-shadow: var(--shadow)
-}
-
-.metric {
-    padding: 21px
-}
-
-.metric-label {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 650
-}
-
-.metric-label i {
-    font-style: normal;
-    background: var(--accent);
-    color: var(--primary);
-    border-radius: 8px;
-    padding: 4px 7px
-}
-
-.metric strong {
-    display: block;
-    margin-top: 15px;
-    font-size: 25px;
-    letter-spacing: -.8px
-}
-
-.metric small {
-    display: block;
-    margin-top: 8px;
-    color: var(--muted);
-    font-size: 11px
-}
-
-.grid2 {
-    display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
-    gap: 18px;
-    margin-bottom: 18px
-}
-
-.panel {
-    padding: 23px;
-    min-width: 0
-}
-
-.panel-head {
-    display: flex;
-    justify-content: space-between;
-    gap: 15px;
-    align-items: flex-start;
-    margin-bottom: 22px
-}
-
-.panel-head p {
-    margin-top: 5px
-}
-
-.table-wrap {
-    overflow: auto
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 630px
-}
-
-th,
-td {
-    padding: 13px 11px;
-    border-bottom: 1px solid var(--border);
-    text-align: left;
-    font-size: 12px
-}
-
-th {
-    color: var(--muted);
-    font-weight: 750;
-    background: var(--surface2)
-}
-
-td strong {
-    font-weight: 750
-}
-
-tbody tr:last-child td {
-    border-bottom: 0
-}
-
-.muted {
-    color: var(--muted)
-}
-
-.tag {
-    font-size: 11px;
-    font-weight: 700;
-    border-radius: 20px;
-    padding: 5px 9px;
-    background: var(--accent);
-    color: var(--primary)
-}
-
-.tag.warn {
-    background: #f6ebd5;
-    color: #946e2e
-}
-
-.tag.danger {
-    background: #f9e6e2;
-    color: #a14c43
-}
-
-.table-actions {
-    display: flex;
-    gap: 6px
+    color: var(--text);
 }
 
 .tiny {
@@ -474,394 +310,237 @@ tbody tr:last-child td {
     background: var(--surface2);
     color: var(--primary);
     border: 1px solid var(--border);
-    font-size: 11px
+    font-size: 11px;
 }
 
-.toolbar {
+
+/* ============================================================
+   6. CARTÕES DE NÚMEROS (os 4 do topo de Produtos e Financeiro)
+   .metrics = a grade com 4 colunas | .metric = cada cartão
+   ============================================================ */
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+/* Cartões e caixas brancas têm o mesmo fundo, borda e sombra */
+.metric,
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+.metric {
+    padding: 21px;
+}
+
+.metric-label {                 /* linha de cima: nome + ícone */
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 17px
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 650;
 }
 
+.metric-label i {               /* o ícone no quadradinho verde claro */
+    font-style: normal;
+    background: var(--accent);
+    color: var(--primary);
+    border-radius: 8px;
+    padding: 4px 7px;
+}
+
+.metric strong {                /* o número grande */
+    display: block;
+    margin-top: 15px;
+    font-size: 25px;
+    letter-spacing: -.8px;
+}
+
+.metric small {                 /* a explicação embaixo do número */
+    display: block;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+
+/* ============================================================
+   7. CAIXAS BRANCAS (.panel) E TABELAS
+   ============================================================ */
+.panel {
+    padding: 23px;
+    min-width: 0;
+}
+
+.panel.secao {                  /* espaço entre duas caixas seguidas (ex.: cliente e vendas) */
+    margin-bottom: 22px;
+}
+
+.panel-head {                   /* título da caixa (h2 + frase) */
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    align-items: flex-start;
+    margin-bottom: 22px;
+}
+
+.panel-head p {
+    margin-top: 5px;
+}
+
+.table-wrap {                   /* deixa a tabela rolar para o lado em telas pequenas */
+    overflow: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;  /* bordas das células juntas, sem espaço entre elas */
+    min-width: 630px;
+}
+
+th,
+td {
+    padding: 13px 11px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    font-size: 12px;
+}
+
+th {                            /* cabeçalho da tabela */
+    color: var(--muted);
+    font-weight: 750;
+    background: var(--surface2);
+}
+
+td strong {
+    font-weight: 750;
+}
+
+tbody tr:last-child td {        /* a última linha não tem borda embaixo */
+    border-bottom: 0;
+}
+
+.empty {                        /* "Nenhum produto cadastrado ainda." */
+    color: var(--muted);
+    padding: 20px;
+    text-align: center;
+}
+
+.note {                         /* observação pequena no fim de uma caixa */
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 13px;
+}
+
+
+/* ============================================================
+   8. ETIQUETAS DE ESTOQUE (coluna "Situação" da tabela de produtos)
+   .tag = Disponível (verde) | .tag.warn = Repor (amarelo) | .tag.danger = Esgotado (vermelho)
+   ============================================================ */
+.tag {
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 20px;
+    padding: 5px 9px;
+    background: var(--accent);
+    color: var(--primary);
+}
+
+.tag.warn {
+    background: #f6ebd5;
+    color: #946e2e;
+}
+
+.tag.danger {
+    background: #f9e6e2;
+    color: #a14c43;
+}
+
+
+/* ============================================================
+   9. FORMULÁRIOS
+   .field      = campo de texto/número
+   .form-grid  = campos em 2 colunas (cadastro de produto e de cliente)
+   .form-block = formulário com títulos <h3> separando as partes (cliente)
+   ============================================================ */
 .field {
     background: var(--surface2);
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 9px;
     padding: 11px 12px;
-    min-width: 0
-}
-
-.toolbar .field {
-    min-width: 190px;
-    flex: 1
+    min-width: 0;
 }
 
 .form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px
+    gap: 15px;
 }
 
+.form-grid .full {              /* um item que ocupa as 2 colunas (ex.: botões) */
+    grid-column: 1 / -1;
+}
+
+/* Cada <label> fica com o texto em cima e o campo embaixo */
 .form-grid label,
 .form-block label {
     display: grid;
     gap: 7px;
     color: var(--muted);
     font-size: 12px;
-    font-weight: 700
+    font-weight: 700;
 }
 
 .form-grid input,
 .form-grid select,
 .form-block input,
 .form-block select {
-    width: 100%
+    width: 100%;
 }
 
 .form-block {
     display: grid;
-    gap: 15px
+    gap: 15px;
 }
 
-.form-block .two {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px
+.form-block h3 {                /* "Dados pessoais", "Endereço" */
+    margin: 6px 0 0;
+    font-size: 14px;
 }
 
-.result {
-    background: var(--accent);
-    border-radius: 11px;
-    padding: 21px;
-    margin-top: 16px
-}
-
-.result .value {
-    font-size: 32px;
-    font-weight: 850;
-    letter-spacing: -1px;
-    color: var(--primary);
-    margin: 6px 0 12px
-}
-
-.result small {
-    color: var(--muted)
-}
-
-.line {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    border-bottom: 1px solid var(--border);
-    padding: 10px 0;
-    font-size: 12px
-}
-
-.line:last-child {
-    border: 0
-}
-
-.line span {
-    color: var(--muted)
-}
-
-.bar {
-    height: 9px;
-    border-radius: 10px;
-    background: var(--border);
-    overflow: hidden;
-    margin: 9px 0 15px
-}
-
-.bar>span {
-    height: 100%;
-    display: block;
-    background: var(--primary);
-    border-radius: 10px
-}
-
-.bars {
-    display: flex;
-    align-items: end;
-    gap: 14px;
-    height: 185px;
-    padding: 15px 0 0
-}
-
-.barcol {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: end;
-    gap: 8px;
-    height: 100%;
-    font-size: 10px;
-    color: var(--muted)
-}
-
-.barcol div {
-    background: linear-gradient(180deg, #8ab39b, var(--primary));
-    width: min(100%, 48px);
-    border-radius: 6px 6px 0 0;
-    min-height: 5px
-}
-
-.barcol span {
-    white-space: nowrap
-}
-
-.empty {
-    color: var(--muted);
-    padding: 20px;
-    text-align: center
-}
-
-.list {
-    display: grid;
-    gap: 14px
-}
-
-.list-item {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    align-items: center;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-    font-size: 13px
-}
-
-.list-item:last-child {
-    border: 0
-}
-
-.list-item small {
-    display: block;
-    color: var(--muted);
-    margin-top: 4px
-}
-
-.note {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 13px
-}
-
-.modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: #111b15a8;
-    z-index: 50;
-    display: grid;
-    place-items: center;
-    padding: 18px
-}
-
-.modal-backdrop[hidden] {
-    display: none
-}
-
-.modal {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 25px;
-    width: min(100%, 590px);
-    max-height: 90vh;
-    overflow: auto
-}
-
-.modal-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 22px
-}
-
-.modal-actions {
+.modal-actions {                /* botões Cancelar / Cadastrar do cadastro de produto */
     display: flex;
     justify-content: flex-end;
     gap: 9px;
-    margin-top: 23px
+    margin-top: 23px;
 }
 
-#toast {
-    position: fixed;
-    bottom: 22px;
-    right: 22px;
-    background: var(--text);
-    color: var(--surface);
-    padding: 13px 17px;
-    border-radius: 10px;
-    font-size: 13px;
-    z-index: 80;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .2s
+/* Ajuste de estoque: campo pequeno + botão Salvar, na mesma linha da tabela */
+.estoque-form {
+    display: flex;
+    gap: 6px;
+    align-items: center;
 }
 
-#toast.show {
-    opacity: 1
-}
-
-.menu-button {
-    display: none
-}
-
-.shade {
-    display: none
-}
-
-@media(max-width:1100px) {
-    .metrics {
-        grid-template-columns: repeat(2, minmax(0, 1fr))
-    }
-
-    .grid2 {
-        grid-template-columns: 1fr
-    }
-}
-
-@media(max-width:760px) {
-    .sidebar {
-        transform: translateX(-100%);
-        transition: transform .2s
-    }
-
-    .sidebar.open {
-        transform: none
-    }
-
-    .shade.open {
-        display: block;
-        position: fixed;
-        inset: 0;
-        background: #0008;
-        z-index: 20
-    }
-
-    .main {
-        margin-left: 0;
-        width: 100%
-    }
-
-    .menu-button {
-        display: block
-    }
-
-    .topbar {
-        padding: 0 18px
-    }
-
-    .top-search {
-        display: none
-    }
-
-    main {
-        padding: 25px 17px 45px
-    }
-
-    .heading {
-        align-items: flex-start;
-        flex-direction: column
-    }
-
-    .metrics {
-        gap: 10px
-    }
-
-    .metric {
-        padding: 15px
-    }
-
-    .metric strong {
-        font-size: 21px
-    }
-
-    .panel {
-        padding: 17px
-    }
-
-    .form-grid {
-        grid-template-columns: 1fr
-    }
-
-    .breadcrumb {
-        font-size: 12px
-    }
-}
-
-@media(max-width:380px) {
-    .metrics {
-        grid-template-columns: 1fr
-    }
-
-    .form-block .two {
-        grid-template-columns: 1fr
-    }
+.estoque-form .field {
+    width: 84px;
+    padding: 6px 8px;
+    font-size: 12px;
 }
 
 
 /* ============================================================
-   ADICIONADO (site sem JavaScript)
+   10. AVISOS E MENSAGENS
+   .alerta.sucesso = verde | .alerta.erro = vermelho | .alerta.aviso = amarelo
+   .alerta.flutuante = fica no canto de cima e some sozinho (mensagens do flash)
    ============================================================ */
-
-/* Os links <a> do menu ficam sem sublinhado */
-a.nav { text-decoration: none; }
-
-/* CELULAR: sem JavaScript o menu lateral nao consegue abrir.
-   Entao, em telas pequenas, o menu vira uma faixa no topo da pagina. */
-@media (max-width: 760px) {
-    .sidebar { position: static; transform: none; width: 100%; padding: 14px; }
-    .sidebar .brand { padding-bottom: 14px; }
-    .sidebar .nav-label, .sidebar .sidebar-bottom { display: none; }
-    .sidebar nav { grid-template-columns: repeat(3, 1fr); }
-    .shell { flex-direction: column; }
-    .nav { padding: 10px; justify-content: center; }
-}
-
-
-/* ============================================================
-   GRÁFICO DE EVOLUÇÃO FINANCEIRA
-   ============================================================ */
-
-/* Espaçamento do painel do gráfico */
-.chart-panel {
-    margin-bottom: 22px;
-}
-
-/* Área onde o gráfico será exibido */
-.chart-container {
-    position: relative;
-    width: 100%;
-    height: 340px;
-}
-
-/* Ajustes para celulares e telas menores */
-@media (max-width: 760px) {
-
-    .chart-container {
-        height: 280px;
-    }
-
-    .chart-panel {
-        padding: 17px;
-    }
-
-}
-a.button {
-    text-decoration: none;
-    display: inline-block;
-}
-
-.form-grid .full {
-    grid-column: 1 / -1;
-}
-
-/* Avisos */
 .alerta {
     border-radius: 10px;
     padding: 12px 16px;
@@ -869,54 +548,65 @@ a.button {
     font-size: 13px;
     border: 1px solid var(--border);
 }
+
 .alerta ul {
     margin: 0;
     padding-left: 18px;
 }
+
 .alerta.sucesso {
     background: var(--accent);
     color: var(--primary);
 }
+
 .alerta.erro {
     background: #f9e6e2;
     color: #a14c43;
+}
+
+.alerta.aviso {
+    background: #f6ebd5;
+    color: #946e2e;
 }
 
 .alerta.flutuante {
     position: fixed;
     top: 90px;
     right: 24px;
-    z-index: 90;
+    z-index: 90;                /* fica por cima de tudo */
     max-width: 360px;
     margin: 0;
     box-shadow: var(--shadow);
-    animation: some-sozinho 5s forwards;
+    animation: some-sozinho 5s forwards;   /* roda a animação abaixo uma vez e para no fim */
 }
+
+/* Fica visível até 80% dos 5 segundos (4s) e depois some */
 @keyframes some-sozinho {
     0%, 80% { opacity: 1; visibility: visible; }
     100%    { opacity: 0; visibility: hidden; }
 }
 
-.estoque-form {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-}
-.estoque-form .field {
-    width: 84px;
-    padding: 6px 8px;
-    font-size: 12px;
-}
-.estoque-form .tiny {
-    cursor: pointer;
+
+/* ============================================================
+   11. FINANCEIRO: GRÁFICO E DESPESAS
+   ============================================================ */
+
+/* ----- Gráfico ----- */
+.chart-panel {
+    margin-bottom: 22px;
 }
 
+.chart-container {              /* área do <canvas> do gráfico */
+    position: relative;
+    width: 100%;
+    height: 340px;
+}
 
-/* ===== CADASTRO E EXCLUSAO DE DESPESAS ===== */
+/* ----- Formulário "Adicionar despesa" (campos lado a lado) ----- */
 .form-despesa {
     display: flex;
-    align-items: flex-end;
-    flex-wrap: wrap;
+    align-items: flex-end;      /* botão alinhado com a base dos campos */
+    flex-wrap: wrap;            /* se não couber, quebra para a linha de baixo */
     gap: 16px;
     padding: 20px;
     margin-bottom: 20px;
@@ -925,7 +615,7 @@ a.button {
     border-radius: 10px;
 }
 
-.form-despesa .campo-despesa {
+.form-despesa .campo-despesa {  /* cada campo (rótulo + input) */
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -971,7 +661,6 @@ a.button {
     font-size: 13px;
     font-weight: 700;
     white-space: nowrap;
-    cursor: pointer;
     transition: background .2s, transform .2s;
 }
 
@@ -979,15 +668,19 @@ a.button {
     background: var(--primary-hover);
 }
 
-.form-despesa .btn-adicionar:active {
+.form-despesa .btn-adicionar:active {    /* "afunda" um pouco ao clicar */
     transform: scale(.97);
+}
+
+/* ----- Coluna "Ações" e botão Excluir da tabela de despesas ----- */
+.acoes-despesa {
+    width: 1%;                  /* a coluna fica só do tamanho do botão */
+    white-space: nowrap;
 }
 
 .form-excluir {
     margin: 0;
-    padding: 0;
     display: flex;
-    justify-content: flex-start;
 }
 
 .form-excluir .btn-excluir {
@@ -998,11 +691,10 @@ a.button {
     border-radius: 7px;
     font-size: 13px;
     font-weight: 700;
-    cursor: pointer;
     transition: background .2s, color .2s, transform .2s;
 }
 
-.form-excluir .btn-excluir:hover {
+.form-excluir .btn-excluir:hover {        /* fica vermelho cheio ao passar o mouse */
     background: var(--danger);
     color: var(--surface);
 }
@@ -1011,7 +703,94 @@ a.button {
     transform: scale(.95);
 }
 
+
+/* ============================================================
+   12. TELAS MENORES
+   @media (max-width: X) = as regras de dentro só valem em telas de até X pixels
+   ============================================================ */
+
+/* ----- Tablet (até 1100px): cartões em 2 colunas ----- */
+@media (max-width: 1100px) {
+    .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ----- Celular (até 760px) ----- */
 @media (max-width: 760px) {
+    /* O site não tem JavaScript para abrir/fechar o menu.
+       Então, no celular, o menu lateral vira uma faixa no topo da página. */
+    .shell {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        position: static;
+        width: 100%;
+        padding: 14px;
+    }
+
+    .sidebar .brand {
+        padding-bottom: 14px;
+    }
+
+    .sidebar .nav-label {
+        display: none;
+    }
+
+    .sidebar nav {
+        grid-template-columns: repeat(3, 1fr);   /* os 3 links lado a lado */
+    }
+
+    .nav {
+        padding: 10px;
+        justify-content: center;
+    }
+
+    .main {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    /* Espaçamentos menores */
+    .topbar {
+        padding: 0 18px;
+    }
+
+    .breadcrumb {
+        font-size: 12px;
+    }
+
+    main {
+        padding: 25px 17px 45px;
+    }
+
+    .heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .metrics {
+        gap: 10px;
+    }
+
+    .metric {
+        padding: 15px;
+    }
+
+    .metric strong {
+        font-size: 21px;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+
+    /* Formulários em 1 coluna */
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
     .form-despesa {
         flex-direction: column;
         align-items: stretch;
@@ -1025,5 +804,17 @@ a.button {
 
     .form-despesa .btn-adicionar {
         width: 100%;
+    }
+
+    /* Gráfico mais baixo */
+    .chart-container {
+        height: 280px;
+    }
+}
+
+/* ----- Celular pequeno (até 380px): cartões em 1 coluna ----- */
+@media (max-width: 380px) {
+    .metrics {
+        grid-template-columns: 1fr;
     }
 }

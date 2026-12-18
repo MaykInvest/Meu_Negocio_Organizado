@@ -31,8 +31,8 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
     <div class="shell">
 
         <!-- ================= 2. MENU LATERAL ================= -->
-        {# ATENÇÃO: este menu é IGUAL nas 3 páginas (produtos, vendas, financeiro).
-        Se mudar o menu aqui, mude também nos outros 2 arquivos.
+        {# ATENÇÃO: este menu é IGUAL nas páginas (produtos, novo_produto, vendas, financeiro).
+        Se mudar o menu aqui, mude também nos outros arquivos.
         Em cada página, só o link da PRÓPRIA página tem a classe "active" (item destacado).
         url_for('produtos') = endereço da função produtos() do app.py. #}
         <aside class="sidebar">
@@ -68,10 +68,11 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                         <a class="button primary" href="{{ url_for('novo_produto') }}">＋ Cadastrar produto</a>
                     </div>
                 </div>
+
+                <!-- Mensagens do flash() do app.py (ex.: "Produto cadastrado"). Somem sozinhas em 5 segundos. -->
                 {% with mensagens = get_flashed_messages(with_categories=true) %}
                 {% for categoria, mensagem in mensagens %}
-                <div class="alerta {{ 'erro' if categoria == 'erro' else 'sucesso' }} flutuante" role="status">{{
-                    mensagem }}</div>
+                <div class="alerta {{ 'erro' if categoria == 'erro' else 'sucesso' }} flutuante" role="status">{{ mensagem }}</div>
                 {% endfor %}
                 {% endwith %}
                 <!-- Cartões do topo (.metrics = grade, .metric = cartão) -->
@@ -120,22 +121,27 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                             </thead>
                             <tbody>
                                 {# FOR: repete a linha <tr> para cada produto. p = o produto da volta atual. #}
-                                    {% for p in produtos %}
-                                <tr id="produto-{{p.id}}">
+                                {% for p in produtos %}
+                                {# id="produto-..." = depois de salvar o estoque, a página volta direto para esta linha #}
+                                <tr id="produto-{{ p.id }}">
                                     <td><strong>{{ p.nome }}</strong></td>
                                     <td>{{ p.marca }}</td>
                                     <td>{{ p.custo|brl }}</td>
                                     <td>{{ p.preco|brl }}</td>
                                     <td>{{ p.estoque }} un.</td>
                                     <td>
-                                        {# IF / ELIF / ELSE: escolhe a etiqueta pela quantidade em estoque #}
-                                        {% if p.estoque <= 0 %} <span class="tag danger">Esgotado</span>
-                                            {% elif p.estoque <= p.minimo %} <span class="tag warn">Repor</span>
-                                                {% else %}
-                                                <span class="tag">Disponível</span>
-                                                {% endif %}
+                                        {# IF / ELIF / ELSE: escolhe a etiqueta pela quantidade em estoque
+                                           0 = Esgotado | até o mínimo (ESTOQUE_MINIMO no app.py) = Repor | acima = Disponível #}
+                                        {% if p.estoque <= 0 %}
+                                        <span class="tag danger">Esgotado</span>
+                                        {% elif p.estoque <= p.minimo %}
+                                        <span class="tag warn">Repor</span>
+                                        {% else %}
+                                        <span class="tag">Disponível</span>
+                                        {% endif %}
                                     </td>
                                     <td>
+                                        {# Envia a nova quantidade para a função atualizar_estoque do app.py #}
                                         <form method="post" action="{{ url_for('atualizar_estoque', produto_id=p.id) }}"
                                             class="estoque-form">
                                             <input class="field" type="number" name="quantidade" min="0" step="1"

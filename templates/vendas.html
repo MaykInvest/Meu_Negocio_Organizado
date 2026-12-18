@@ -7,8 +7,9 @@ MAPA DESTE ARQUIVO (de cima para baixo):
   1. Início do HTML e link do CSS
   2. Menu lateral
   3. Barra do topo
-  4. Conteúdo: título e tabela de vendas
+  4. Conteúdo: título, mensagens, cadastro de cliente e tabela de vendas
   5. Rodapé
+  6. JavaScript que preenche o endereço pelo CEP
 
 Dois tipos de comentário neste arquivo:
   Comentário do Jinja (chaves com cerquilha): NÃO vai para o navegador
@@ -31,8 +32,8 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
     <div class="shell">
 
         <!-- ================= 2. MENU LATERAL ================= -->
-        {# ATENÇÃO: este menu é IGUAL nas 3 páginas (produtos, vendas, financeiro).
-           Se mudar o menu aqui, mude também nos outros 2 arquivos.
+        {# ATENÇÃO: este menu é IGUAL nas páginas (produtos, novo_produto, vendas, financeiro).
+           Se mudar o menu aqui, mude também nos outros arquivos.
            Em cada página, só o link da PRÓPRIA página tem a classe "active" (item destacado). #}
         <aside class="sidebar">
             <div class="brand"><span class="brand-mark">✳</span>
@@ -63,142 +64,91 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                     <div>
                         <p class="eyebrow">COMERCIAL</p>
                         <h1>Vendas</h1>
-                        <p class="muted">Tudo o que foi vendido.</p>
+                        <p class="muted">Seus clientes e tudo o que foi vendido.</p>
                     </div>
                 </div>
 
-                <!-- CADASTRO DE CLIENTES -->
-<!-- CADASTRO DE CLIENTES -->
-<section class="panel">
-    <div class="panel-head">
-        <div>
-            <h2>Cadastrar cliente</h2>
-            <p>Dados pessoais e endereço do cliente.</p>
-        </div>
-    </div>
+                <!-- Mensagens do flash() do app.py (ex.: "Cliente cadastrado"). Somem sozinhas em 5 segundos. -->
+                {% with mensagens = get_flashed_messages(with_categories=true) %}
+                {% for categoria, mensagem in mensagens %}
+                <div class="alerta {{ 'erro' if categoria == 'erro' else 'sucesso' }} flutuante" role="status">{{ mensagem }}</div>
+                {% endfor %}
+                {% endwith %}
 
-    <form action="{{ url_for('cadastrar_cliente') }}"
-          method="POST" class="form-block">
+                <!-- ===== CADASTRO DE CLIENTES (envia para a função cadastrar_cliente do app.py) ===== -->
+                <section class="panel secao">
+                    <div class="panel-head">
+                        <div>
+                            <h2>Cadastrar cliente</h2>
+                            <p>Nome e telefone são obrigatórios. Digite o CEP para preencher o endereço sozinho.</p>
+                        </div>
+                    </div>
 
-        <h3>Dados pessoais</h3>
+                    <form action="{{ url_for('cadastrar_cliente') }}" method="POST" class="form-block">
 
-        <div class="form-grid">
+                        <h3>Dados pessoais</h3>
+                        <div class="form-grid">
+                            <label>Nome completo *
+                                <input class="field" type="text" name="nome" maxlength="120"
+                                       placeholder="Nome do cliente" required>
+                            </label>
 
-            <label>
-                Nome completo
-                <input class="field" type="text" name="nome"
-                       placeholder="Nome do cliente" required>
-            </label>
+                            <label>CPF
+                                <input class="field" type="text" name="cpf" maxlength="14"
+                                       placeholder="000.000.000-00">
+                            </label>
 
-            <label>
-                CPF
-                <input class="field" type="text" name="cpf"
-                       placeholder="000.000.000-00">
-            </label>
+                            <label>Telefone *
+                                <input class="field" type="tel" name="telefone" maxlength="16"
+                                       placeholder="(84) 99999-9999" required>
+                            </label>
 
-            <label>
-                Telefone
-                <input class="field" type="tel" name="telefone"
-                       placeholder="(84) 99999-9999" required>
-            </label>
+                            <label>Data de nascimento
+                                <input class="field" type="date" name="data_nascimento">
+                            </label>
+                        </div>
 
-            <label>
-                Data de nascimento
-                <input class="field" type="date"
-                       name="data_nascimento">
-            </label>
+                        <h3>Endereço</h3>
+                        {# Os campos com id (cep, rua, bairro, cidade, estado) são preenchidos pela função buscarCEP(), no fim da página #}
+                        <div class="form-grid">
+                            <label>CEP
+                                {# onblur = roda buscarCEP() quando a pessoa sai do campo #}
+                                <input class="field" type="text" name="cep" id="cep"
+                                       placeholder="00000-000" maxlength="9" onblur="buscarCEP()">
+                            </label>
 
-        </div>
+                            <label>Rua / Logradouro
+                                <input class="field" type="text" name="rua" id="rua" placeholder="Nome da rua">
+                            </label>
 
-        <h3>Endereço</h3>
+                            <label>Número
+                                <input class="field" type="text" name="numero" placeholder="Número">
+                            </label>
 
-        <div class="form-grid">
+                            <label>Bairro
+                                <input class="field" type="text" name="bairro" id="bairro" placeholder="Bairro">
+                            </label>
 
-            <label>
-                CEP
-                <input class="field" type="text" name="cep"
-                       id="cep" placeholder="00000-000"
-                       maxlength="9" onblur="buscarCEP()">
-            </label>
+                            <label>Cidade
+                                <input class="field" type="text" name="cidade" id="cidade" placeholder="Cidade">
+                            </label>
 
-            <label>
-                Rua / Logradouro
-                <input class="field" type="text" name="rua"
-                       id="rua" placeholder="Nome da rua">
-            </label>
+                            <label>Estado (UF)
+                                <input class="field" type="text" name="estado" id="estado" placeholder="RN" maxlength="2">
+                            </label>
 
-            <label>
-                Número
-                <input class="field" type="text" name="numero"
-                       placeholder="Número">
-            </label>
+                            <label>Complemento
+                                <input class="field" type="text" name="complemento" placeholder="Apartamento, referência etc.">
+                            </label>
+                        </div>
 
-            <label>
-                Bairro
-                <input class="field" type="text" name="bairro"
-                       id="bairro" placeholder="Bairro">
-            </label>
+                        <div>
+                            <button class="button primary" type="submit">Cadastrar cliente</button>
+                        </div>
+                    </form>
+                </section>
 
-            <label>
-                Cidade
-                <input class="field" type="text" name="cidade"
-                       id="cidade" placeholder="Cidade">
-            </label>
-
-            <label>
-                Estado (UF)
-                <input class="field" type="text" name="estado"
-                       id="estado" placeholder="RN" maxlength="2">
-            </label>
-
-            <label>
-                Complemento
-                <input class="field" type="text" name="complemento"
-                       placeholder="Apartamento, referência etc.">
-            </label>
-
-        </div>
-
-        <button class="button primary" type="submit">
-            Cadastrar cliente
-        </button>
-
-    </form>
-</section>
-
-<script>
-async function buscarCEP() {
-    const campoCEP = document.getElementById("cep");
-    const cep = campoCEP.value.replace(/\D/g, "");
-
-    if (cep.length !== 8) return;
-
-    try {
-        const resposta = await fetch(
-            `https://viacep.com.br/ws/${cep}/json/`
-        );
-
-        if (!resposta.ok) throw new Error("Erro na consulta");
-
-        const dados = await resposta.json();
-
-        if (dados.erro) {
-            alert("CEP não encontrado.");
-            return;
-        }
-
-        document.getElementById("rua").value = dados.logradouro || "";
-        document.getElementById("bairro").value = dados.bairro || "";
-        document.getElementById("cidade").value = dados.localidade || "";
-        document.getElementById("estado").value = dados.uf || "";
-
-    } catch (erro) {
-        alert("Não foi possível consultar o CEP.");
-    }
-}
-</script>
-
-                <!-- Tabela de vendas (.panel = caixa branca) -->
+                <!-- ===== TABELA DE VENDAS (.panel = caixa branca) ===== -->
                 <section class="panel">
                     <div class="panel-head">
                         <div>
@@ -206,6 +156,12 @@ async function buscarCEP() {
                             <p>{{ vendas|length }} vendas · total {{ total|brl }}</p>   {# |length conta a lista | |brl formata o dinheiro #}
                         </div>
                     </div>
+
+                    <!-- Aviso: as vendas ainda são inventadas (veja listar_vendas no app.py) -->
+                    <div class="alerta aviso">
+                        <strong>Atenção:</strong> estas vendas ainda são dados de exemplo (não existe tabela de vendas no banco).
+                    </div>
+
                     <div class="table-wrap">
                         <table>
                             <thead>
@@ -237,6 +193,38 @@ async function buscarCEP() {
             <footer>© Meu Negócio Organizado</footer>
         </div>
     </div>
+
+    <!-- ================= 6. JAVASCRIPT: PREENCHE O ENDEREÇO PELO CEP ================= -->
+    <script>
+        // Consulta o site ViaCEP (gratuito) e preenche rua, bairro, cidade e estado.
+        // "async" permite usar "await" = esperar a resposta da internet sem travar a página.
+        async function buscarCEP() {
+            const campoCEP = document.getElementById("cep");
+            const cep = campoCEP.value.replace(/\D/g, "");      // deixa só os números: "59000-000" -> "59000000"
+
+            if (cep.length !== 8) return;                       // CEP vazio ou incompleto: não faz nada
+
+            try {
+                const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                if (!resposta.ok) throw new Error("Erro na consulta");
+
+                const dados = await resposta.json();
+                if (dados.erro) {                               // o ViaCEP devolve {"erro": true} se o CEP não existe
+                    alert("CEP não encontrado.");
+                    return;
+                }
+
+                // Preenche os campos ("|| ''" = deixa vazio se o ViaCEP não mandou aquele dado)
+                document.getElementById("rua").value = dados.logradouro || "";
+                document.getElementById("bairro").value = dados.bairro || "";
+                document.getElementById("cidade").value = dados.localidade || "";
+                document.getElementById("estado").value = dados.uf || "";
+
+            } catch (erro) {                                    // sem internet ou ViaCEP fora do ar
+                alert("Não foi possível consultar o CEP.");
+            }
+        }
+    </script>
 </body>
 
 </html>
