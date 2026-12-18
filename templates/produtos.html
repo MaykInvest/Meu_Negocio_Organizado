@@ -1,18 +1,18 @@
 {#
 ============================================================
-produtos.html  ->  PÁGINA PRODUTOS (endereço "/")
+produtos.html -> PÁGINA PRODUTOS (endereço "/")
 Recebe do app.py: produtos (lista), unidades, repor, valor_estoque
 
 MAPA DESTE ARQUIVO (de cima para baixo):
-  1. Início do HTML e link do CSS
-  2. Menu lateral
-  3. Barra do topo
-  4. Conteúdo: título, 4 cartões e tabela de produtos
-  5. Rodapé
+1. Início do HTML e link do CSS
+2. Menu lateral
+3. Barra do topo
+4. Conteúdo: título, 4 cartões e tabela de produtos
+5. Rodapé
 
 Dois tipos de comentário neste arquivo:
-  Comentário do Jinja (chaves com cerquilha): NÃO vai para o navegador
-  Comentário do HTML (setinhas com dois traços): vai para o navegador
+Comentário do Jinja (chaves com cerquilha): NÃO vai para o navegador
+Comentário do HTML (setinhas com dois traços): vai para o navegador
 Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um comentário do Jinja.
 ============================================================
 #}
@@ -32,9 +32,9 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
 
         <!-- ================= 2. MENU LATERAL ================= -->
         {# ATENÇÃO: este menu é IGUAL nas 3 páginas (produtos, vendas, financeiro).
-           Se mudar o menu aqui, mude também nos outros 2 arquivos.
-           Em cada página, só o link da PRÓPRIA página tem a classe "active" (item destacado).
-           url_for('produtos') = endereço da função produtos() do app.py. #}
+        Se mudar o menu aqui, mude também nos outros 2 arquivos.
+        Em cada página, só o link da PRÓPRIA página tem a classe "active" (item destacado).
+        url_for('produtos') = endereço da função produtos() do app.py. #}
         <aside class="sidebar">
             <div class="brand"><span class="brand-mark">✳</span>
                 <div><strong>Nexo <em>Gestão</em></strong><small>CONTROLE INTELIGENTE</small></div>
@@ -65,14 +65,20 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                         <p class="eyebrow">CATÁLOGO E ESTOQUE</p>
                         <h1>Produtos</h1>
                         <p class="muted">Seus produtos, preços e quanto você tem de cada um.</p>
+                        <a class="button primary" href="{{ url_for('novo_produto') }}">＋ Cadastrar produto</a>
                     </div>
                 </div>
-
+                {% with mensagens = get_flashed_messages(with_categories=true) %}
+                {% for categoria, mensagem in mensagens %}
+                <div class="alerta {{ 'erro' if categoria == 'erro' else 'sucesso' }} flutuante" role="status">{{
+                    mensagem }}</div>
+                {% endfor %}
+                {% endwith %}
                 <!-- Cartões do topo (.metrics = grade, .metric = cartão) -->
                 <div class="metrics">
                     <article class="metric">
                         <div class="metric-label"><span>Produtos</span><i>▦</i></div>
-                        <strong>{{ produtos|length }}</strong>   {# |length = quantos itens tem a lista #}
+                        <strong>{{ produtos|length }}</strong> {# |length = quantos itens tem a lista #}
                         <small>Cadastrados</small>
                     </article>
                     <article class="metric">
@@ -87,7 +93,7 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                     </article>
                     <article class="metric">
                         <div class="metric-label"><span>Valor em estoque</span><i>↗</i></div>
-                        <strong>{{ valor_estoque|brl }}</strong>   {# |brl = mostra como R$ 1.234,50 #}
+                        <strong>{{ valor_estoque|brl }}</strong> {# |brl = mostra como R$ 1.234,50 #}
                         <small>Pelo custo</small>
                     </article>
                 </div>
@@ -95,17 +101,27 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                 <!-- Tabela de produtos (.panel = caixa branca) -->
                 <section class="panel">
                     <div class="panel-head">
-                        <div><h2>Lista de produtos</h2></div>
+                        <div>
+                            <h2>Lista de produtos</h2>
+                        </div>
                     </div>
                     <div class="table-wrap">
                         <table>
                             <thead>
-                                <tr><th>Produto</th><th>Marca</th><th>Custo</th><th>Preço</th><th>Estoque</th><th>Situação</th></tr>
+                                <tr>
+                                    <th>Produto</th>
+                                    <th>Marca</th>
+                                    <th>Custo</th>
+                                    <th>Preço</th>
+                                    <th>Estoque</th>
+                                    <th>Situação</th>
+                                    <th>Ajustar Estoque</th>
+                                </tr>
                             </thead>
                             <tbody>
                                 {# FOR: repete a linha <tr> para cada produto. p = o produto da volta atual. #}
-                                {% for p in produtos %}
-                                <tr>
+                                    {% for p in produtos %}
+                                <tr id="produto-{{p.id}}">
                                     <td><strong>{{ p.nome }}</strong></td>
                                     <td>{{ p.marca }}</td>
                                     <td>{{ p.custo|brl }}</td>
@@ -113,18 +129,27 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                                     <td>{{ p.estoque }} un.</td>
                                     <td>
                                         {# IF / ELIF / ELSE: escolhe a etiqueta pela quantidade em estoque #}
-                                        {% if p.estoque <= 0 %}
-                                            <span class="tag danger">Esgotado</span>
-                                        {% elif p.estoque <= p.minimo %}
-                                            <span class="tag warn">Repor</span>
-                                        {% else %}
-                                            <span class="tag">Disponível</span>
-                                        {% endif %}
+                                        {% if p.estoque <= 0 %} <span class="tag danger">Esgotado</span>
+                                            {% elif p.estoque <= p.minimo %} <span class="tag warn">Repor</span>
+                                                {% else %}
+                                                <span class="tag">Disponível</span>
+                                                {% endif %}
+                                    </td>
+                                    <td>
+                                        <form method="post" action="{{ url_for('atualizar_estoque', produto_id=p.id) }}"
+                                            class="estoque-form">
+                                            <input class="field" type="number" name="quantidade" min="0" step="1"
+                                                required value="{{ p.estoque }}"
+                                                aria-label="Nova quantidade de {{ p.nome }}">
+                                            <button class="tiny" type="submit">Salvar</button>
+                                        </form>
                                     </td>
                                 </tr>
                                 {# ELSE do for: roda quando a lista está vazia #}
                                 {% else %}
-                                <tr><td colspan="5" class="empty">Nenhum produto cadastrado ainda.</td></tr>
+                                <tr>
+                                    <td colspan="7" class="empty">Nenhum produto cadastrado ainda.</td>
+                                </tr>
                                 {% endfor %}
                             </tbody>
                         </table>

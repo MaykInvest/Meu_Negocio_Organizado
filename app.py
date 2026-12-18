@@ -4,11 +4,12 @@
 # Como rodar: python app.py   (abra http://127.0.0.1:5000/)
 # Páginas: /  (Produtos)  |  /vendas  |  /financeiro
 # ============================================================
-
-import os                                       # ler as variáveis do .env
-
+import math                                     # conferir se um numero é valido
+import os 
+import unicodedata                                       # ler as variáveis do .env
 from dotenv import load_dotenv                  # lê o arquivo .env
-from flask import Flask, render_template, request, redirect, url_for       # Flask = o app | render_template = abre um HTML da pasta templates/
+from flask import Flask, flash, redirect, render_template, request, url_for       # Flask = o app | render_template = abre um HTML da pasta templates/
+from postgrest.exceptions import APIError       # erro que o supabase devolve
 from supabase import create_client              # cria a conexão com o Supabase
 from datetime import date
 
@@ -20,7 +21,8 @@ from datetime import date
 # Se aparecer KeyError: falta uma dessas linhas no .env. Nunca escreva a chave no código.
 # ============================================================
 load_dotenv()                                                               # carrega o .env
-app = Flask(__name__)                                                       # cria o app
+app = Flask(__name__)    
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", "troque-esta-chave")    # necessário para o flash() funcionar                                                   # cria o app
 supabase = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])   # conexão (usada nas funções abaixo)
 
 ESTOQUE_MINIMO = 5          # até esta quantidade o produto aparece como "Repor" (a tabela não tem coluna de mínimo)
@@ -38,13 +40,15 @@ def listar_produtos():
     linhas = supabase.table("produtos_loja").select("*").order("nome").execute().data
 
     # Converte as colunas do banco para o formato do site. "or 0" evita erro se a coluna estiver vazia (NULL)
-    return [{"nome": l["nome"],
+    return [{"id": l["id"],
+            "nome": l["nome"],
              "marca": l["marca"],
              "custo": (l["custo_compra"] or 0) + (l["custo_embalagem_insumos"] or 0),   # custo total do produto
              "preco": l["preco_venda"] or 0,
              "estoque": l["quantidade_estoque"] or 0,
              "minimo": ESTOQUE_MINIMO}
             for l in linhas]
+
 
 
 # ---------- VENDAS: ainda com dados de EXEMPLO ----------
@@ -76,6 +80,78 @@ def listar_despesas():
         },
     ]
 
+# ============================================================
+# CADASTRO DE PRODUTO: regras para não duplicar nome + marca
+# ============================================================
+
+def chave(texto):
+    """Prepara um texto para comparar: sem acentos, minúsculo e sem espaços sobrando."""
+    sem_acento = unicodedata.normalize("NFKD", texto or "")
+    sem_acento = "".join(c for c in sem_acento if not unicodedata.combining(c))
+    return " ".join(sem_acento.casefold().split())
+
+
+def produto_ja_existe(nome, marca):
+    """True se já existe um produto com esta combinação de nome + marca."""
+    linhas = supabase.table("produtos_loja").select("nome, marca").execute().data
+    alvo = (chave(nome), chave(marca))
+    return any((chave(l["nome"]), chave(l["marca"])) == alvo for l in linhas)
+
+
+def listar_sugestoes():
+    """Valores que já existem no banco, para sugerir no formulário."""
+    linhas = supabase.table("produtos_loja").select("categoria, marca, fornecedor").execute().data
+
+    def sem_repetir(campo):
+        return sorted({l[campo] for l in linhas if l[campo]})
+
+    return {"categorias": sem_repetir("categoria"),
+            "marcas": sem_repetir("marca"),
+            "fornecedores": sem_repetir("fornecedor")}
+
+
+def para_numero(texto):
+    """Converte '19,90' ou '19.90' em número. Devolve None se não for número."""
+    try:
+        numero = float(str(texto).strip().replace(",", "."))
+    except ValueError:
+        return None
+    return numero if math.isfinite(numero) else None          # recusa "nan" e "inf"
+
+
+def validar_produto(f):
+    """Confere o formulário. Devolve (dados_prontos_para_o_banco, lista_de_erros)."""
+    dados = {
+        "nome": f.get("nome", "").strip(),
+        "marca": f.get("marca", "").strip(),
+        "categoria": f.get("categoria", "").strip(),
+        "fornecedor": f.get("fornecedor", "").strip(),
+    }
+    erros = []
+
+    for campo, rotulo in (("nome", "o nome"), ("marca", "a marca"),
+                          ("categoria", "a categoria"), ("fornecedor", "o fornecedor")):
+        if not dados[campo]:
+            erros.append(f"Informe {rotulo} do produto.")
+
+    custo = para_numero(f.get("custo_compra"))
+    insumos = para_numero(f.get("custo_embalagem_insumos"))
+    preco = para_numero(f.get("preco_venda"))
+    estoque = para_numero(f.get("quantidade_estoque"))
+
+    if custo is None or custo < 0:
+        erros.append("Custo de compra inválido.")
+    if insumos is None or insumos < 0:
+        erros.append("Custo de embalagem/insumos inválido.")
+    if preco is None or preco <= 0:
+        erros.append("O preço de venda precisa ser maior que zero.")
+    if estoque is None or estoque < 0 or estoque != int(estoque):
+        erros.append("A quantidade em estoque precisa ser um número inteiro (0 ou mais).")
+
+    if not erros:
+        dados.update(custo_compra=custo, custo_embalagem_insumos=insumos,
+                     preco_venda=preco, quantidade_estoque=int(estoque))
+    return dados, erros
 
 # ============================================================
 # 3) FILTRO "brl": mostra dinheiro no formato brasileiro
@@ -103,6 +179,31 @@ def produtos():
     return render_template("produtos.html", produtos=lista, unidades=unidades,
                            repor=repor, valor_estoque=valor_estoque)
 
+# ---------- CADASTRAR PRODUTO  ->  "/produtos/novo"  ->  templates/novo_produto.html ----------
+@app.route("/produtos/novo", methods=["GET", "POST"])
+def novo_produto():
+    valores, erros = {}, []                          # valores = o que a pessoa digitou (para não perder se der erro)
+
+    if request.method == "POST":
+        valores = request.form
+        dados, erros = validar_produto(request.form)         # 1) campos preenchidos e números válidos?
+
+        if not erros and produto_ja_existe(dados["nome"], dados["marca"]):   # 2) já existe nome + marca?
+            erros.append(f'O produto "{dados["nome"]}" da marca "{dados["marca"]}" já está cadastrado.')
+
+        if not erros:                                                        # 3) tudo certo: salva no banco
+            try:
+                supabase.table("produtos_loja").insert(dados).execute()
+            except APIError as e:
+                if getattr(e, "code", None) == "23505" or "23505" in str(e):   # 23505 = o banco recusou duplicado
+                    erros.append(f'O produto "{dados["nome"]}" da marca "{dados["marca"]}" já está cadastrado.')
+                else:
+                    erros.append("Não foi possível salvar: " + str(getattr(e, "message", e)))
+            else:
+                flash(f'Produto "{dados["nome"]}" ({dados["marca"]}) cadastrado com sucesso!')
+                return redirect(url_for("produtos"))                         # volta para a lista
+
+    return render_template("novo_produto.html", valores=valores, erros=erros, **listar_sugestoes())
 
 # ---------- VENDAS  ->  "/vendas"  ->  templates/vendas.html ----------
 @app.route("/vendas")
@@ -362,6 +463,34 @@ def cadastrar_cliente():
     except Exception as erro:
         print("Erro ao cadastrar cliente:", erro)
         return "Não foi possível cadastrar o cliente.", 500
+
+
+# ---------- EDITAR ESTOQUE  ->  "/produtos/<id>/estoque"  (POST, sem página própria) ----------
+# Define a NOVA QUANTIDADE TOTAL: se tem 10 e você digita 7, o estoque passa a ser 7.
+@app.route("/produtos/<int:produto_id>/estoque", methods=["POST"])
+def atualizar_estoque(produto_id):
+    voltar = url_for("produtos") + f"#produto-{produto_id}"          # volta para a mesma linha da tabela
+    quantidade = para_numero(request.form.get("quantidade"))
+
+    if quantidade is None or quantidade < 0 or quantidade != int(quantidade):
+        flash("A quantidade precisa ser um número inteiro (0 ou mais).", "erro")
+        return redirect(voltar)
+
+    try:
+        resposta = (supabase.table("produtos_loja")
+                    .update({"quantidade_estoque": int(quantidade)})
+                    .eq("id", produto_id)
+                    .execute())
+    except APIError as e:
+        flash("Não foi possível atualizar: " + str(getattr(e, "message", e)), "erro")
+        return redirect(voltar)
+
+    if not resposta.data:
+        flash("Não foi possível atualizar (produto não encontrado ou sem permissão de alteração no banco).", "erro")
+    else:
+        produto = resposta.data[0]
+        flash(f'Estoque de "{produto["nome"]}" ({produto["marca"]}) atualizado para {int(quantidade)} un.')
+    return redirect(voltar)
 
 # ---------- INÍCIO DO SERVIDOR ----------
 if __name__ == "__main__":

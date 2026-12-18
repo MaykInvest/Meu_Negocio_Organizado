@@ -804,6 +804,7 @@ tbody tr:last-child td {
     }
 }
 
+
 /* ============================================================
    ADICIONADO (site sem JavaScript)
    ============================================================ */
@@ -822,6 +823,7 @@ a.nav { text-decoration: none; }
     .nav { padding: 10px; justify-content: center; }
 }
 
+<<<<<<< Updated upstream
 
 /* ============================================================
    GRÁFICO DE EVOLUÇÃO FINANCEIRA
@@ -851,3 +853,63 @@ a.nav { text-decoration: none; }
     }
 
 }
+=======
+a.button {
+    text-decoration: none;
+    display: inline-block;
+}
+
+.form-grid .full {
+    grid-column: 1 / -1;
+}
+
+/* Avisos */
+.alerta {
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+}
+.alerta ul {
+    margin: 0;
+    padding-left: 18px;
+}
+.alerta.sucesso {
+    background: var(--accent);
+    color: var(--primary);
+}
+.alerta.erro {
+    background: #f9e6e2;
+    color: #a14c43;
+}
+
+.alerta.flutuante {
+    position: fixed;
+    top: 90px;
+    right: 24px;
+    z-index: 90;
+    max-width: 360px;
+    margin: 0;
+    box-shadow: var(--shadow);
+    animation: some-sozinho 5s forwards;
+}
+@keyframes some-sozinho {
+    0%, 80% { opacity: 1; visibility: visible; }
+    100%    { opacity: 0; visibility: hidden; }
+}
+
+.estoque-form {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+.estoque-form .field {
+    width: 84px;
+    padding: 6px 8px;
+    font-size: 12px;
+}
+.estoque-form .tiny {
+    cursor: pointer;
+}
+>>>>>>> Stashed changes
