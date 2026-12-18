@@ -823,7 +823,6 @@ a.nav { text-decoration: none; }
     .nav { padding: 10px; justify-content: center; }
 }
 
-<<<<<<< Updated upstream
 
 /* ============================================================
    GRÁFICO DE EVOLUÇÃO FINANCEIRA
@@ -853,7 +852,6 @@ a.nav { text-decoration: none; }
     }
 
 }
-=======
 a.button {
     text-decoration: none;
     display: inline-block;
@@ -912,4 +910,120 @@ a.button {
 .estoque-form .tiny {
     cursor: pointer;
 }
->>>>>>> Stashed changes
+
+
+/* ===== CADASTRO E EXCLUSAO DE DESPESAS ===== */
+.form-despesa {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.form-despesa .campo-despesa {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 8px;
+    min-width: 150px;
+}
+
+.form-despesa .campo-despesa label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.form-despesa .campo-despesa input,
+.form-despesa .campo-despesa select {
+    width: 100%;
+    height: 42px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    transition: border-color .2s;
+}
+
+.form-despesa .campo-despesa input::placeholder {
+    color: var(--muted);
+}
+
+.form-despesa .campo-despesa input:focus,
+.form-despesa .campo-despesa select:focus {
+    border-color: var(--primary);
+}
+
+.form-despesa .btn-adicionar {
+    height: 42px;
+    padding: 0 20px;
+    background: var(--primary);
+    color: var(--surface);
+    border: 1px solid var(--primary);
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+.form-despesa .btn-adicionar:hover {
+    background: var(--primary-hover);
+}
+
+.form-despesa .btn-adicionar:active {
+    transform: scale(.97);
+}
+
+.form-excluir {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: flex-start;
+}
+
+.form-excluir .btn-excluir {
+    padding: 8px 18px;
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, color .2s, transform .2s;
+}
+
+.form-excluir .btn-excluir:hover {
+    background: var(--danger);
+    color: var(--surface);
+}
+
+.form-excluir .btn-excluir:active {
+    transform: scale(.95);
+}
+
+@media (max-width: 760px) {
+    .form-despesa {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 16px;
+    }
+
+    .form-despesa .campo-despesa {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .form-despesa .btn-adicionar {
+        width: 100%;
+    }
+}

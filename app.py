@@ -62,23 +62,16 @@ def listar_vendas():
     ]
 
 
-# ---------- DESPESAS: ainda com dados de EXEMPLO ----------
-# TODO (equipe): troque pelo banco. Formato: descricao, tipo ("Fixa" ou "Variável"), valor
+# ---------- DESPESAS: consulta a tabela real "despesas" ----------
 def listar_despesas():
-    return [
-        {
-            "descricao": "Internet",
-            "tipo": "Fixa",
-            "valor": 80.00,
-            "data": "2026-12-01"
-        },
-        {
-            "descricao": "Anúncios Instagram",
-            "tipo": "Variável",
-            "valor": 40.00,
-            "data": "2026-12-10"
-        },
-    ]
+    linhas = supabase.table("despesas").select("*").execute().data
+    return [{"id": l["id"],
+             "descricao": l["descricao"],
+             "tipo": l["tipo"],
+             "valor": float(l["valor"] or 0),
+             "data": l.get("data") or (l.get("created_at") or "")[:10]}
+            for l in linhas]
+
 
 # ============================================================
 # CADASTRO DE PRODUTO: regras para não duplicar nome + marca
@@ -491,6 +484,38 @@ def atualizar_estoque(produto_id):
         produto = resposta.data[0]
         flash(f'Estoque de "{produto["nome"]}" ({produto["marca"]}) atualizado para {int(quantidade)} un.')
     return redirect(voltar)
+
+# ---------- ADICIONAR DESPESAS ----------
+@app.route("/adicionar_despesa", methods=["POST"])
+def adicionar_despesa():
+    descricao = request.form.get("descricao", "").strip()
+    tipo = request.form.get("tipo", "")
+    if not descricao or tipo not in ["Fixa", "Variável"]:
+        return redirect("/financeiro")
+    try:
+        valor = float(request.form.get("valor", ""))
+    except ValueError:
+        return redirect("/financeiro")
+    if valor < 0 or not math.isfinite(valor):
+        return redirect("/financeiro")
+    supabase.table("despesas").insert({
+        "descricao": descricao, "tipo": tipo, "valor": valor
+    }).execute()
+    return redirect("/financeiro")
+
+
+# ---------- EXCLUIR DESPESAS ----------
+@app.route("/excluir_despesa", methods=["POST"])
+def excluir_despesa():
+    try:
+        id_despesa = int(request.form.get("id"))
+    except (ValueError, TypeError):
+        return redirect("/financeiro")
+    if id_despesa <= 0 or id_despesa > 9223372036854775807:
+        return redirect("/financeiro")
+    supabase.table("despesas").delete().eq("id", id_despesa).execute()
+    return redirect("/financeiro")
+
 
 # ---------- INÍCIO DO SERVIDOR ----------
 if __name__ == "__main__":
