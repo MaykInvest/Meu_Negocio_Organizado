@@ -72,13 +72,15 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                 <!-- Mensagens do flash() do app.py (ex.: "Despesa adicionada"). Somem sozinhas em 5 segundos. -->
                 {% with mensagens = get_flashed_messages(with_categories=true) %}
                 {% for categoria, mensagem in mensagens %}
-                <div class="alerta {{ 'erro' if categoria == 'erro' else 'sucesso' }} flutuante" role="status">{{ mensagem }}</div>
+                <div class="alerta {{ 'erro' if categoria == 'erro' else 'sucesso' }} flutuante" role="status">{{
+                    mensagem }}</div>
                 {% endfor %}
                 {% endwith %}
 
                 <!-- Aviso: as vendas ainda são inventadas (veja listar_vendas no app.py) -->
                 <div class="alerta aviso">
-                    <strong>Atenção:</strong> as vendas ainda são dados de exemplo, então a receita, os custos e o gráfico não são reais.
+                    <strong>Atenção:</strong> as vendas ainda são dados de exemplo, então a receita, os custos e o
+                    gráfico não são reais.
                 </div>
 
                 <!-- Cartões: receita, custos, despesas e resultado (.metrics = grade, .metric = cartão) -->
@@ -135,7 +137,8 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                     <form class="form-despesa" action="{{ url_for('adicionar_despesa') }}" method="POST">
                         <div class="campo-despesa">
                             <label for="descricao">Descrição</label>
-                            <input type="text" id="descricao" name="descricao" placeholder="Descrição da despesa" required>
+                            <input type="text" id="descricao" name="descricao" placeholder="Descrição da despesa"
+                                required>
                         </div>
                         <div class="campo-despesa">
                             <label for="tipo">Tipo de despesa</label>
@@ -147,7 +150,8 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                         </div>
                         <div class="campo-despesa">
                             <label for="valor">Valor da despesa</label>
-                            <input type="number" id="valor" name="valor" placeholder="R$ 0,00" step="0.01" min="0.01" required>
+                            <input type="number" id="valor" name="valor" placeholder="R$ 0,00" step="0.01" min="0.01"
+                                required>
                         </div>
                         <button class="btn-adicionar" type="submit">Adicionar despesa</button>
                     </form>
@@ -163,17 +167,19 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                             </thead>
                             <tbody>
                                 {# FOR: repete a linha <tr> para cada despesa. d = a despesa da volta atual. #}
-                                {% for d in lista_despesas %}
+                                    {% for d in lista_despesas %}
                                 <tr>
                                     <td><strong>{{ d.descricao }}</strong></td>
                                     <td>{{ d.tipo }}</td>
                                     <td>{{ d.valor|brl }}</td>
                                     <td class="acoes-despesa">
                                         {# Envia para a função excluir_despesa do app.py.
-                                           onsubmit + confirm() = pergunta "tem certeza?" antes; "Cancelar" não envia. #}
-                                        <form class="form-excluir" action="{{ url_for('excluir_despesa') }}" method="POST"
-                                              onsubmit="return confirm('Excluir esta despesa? Isso não pode ser desfeito.')">
-                                            <input type="hidden" name="id" value="{{ d.id }}">   {# campo escondido: qual despesa apagar #}
+                                        onsubmit + confirm() = pergunta "tem certeza?" antes; "Cancelar" não envia. #}
+                                        <form class="form-excluir" action="{{ url_for('excluir_despesa') }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Excluir esta despesa? Isso não pode ser desfeito.')">
+                                            <input type="hidden" name="id" value="{{ d.id }}"> {# campo escondido: qual
+                                            despesa apagar #}
                                             <button class="btn-excluir" type="submit">Excluir</button>
                                         </form>
                                     </td>
@@ -197,128 +203,128 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
         </div>
     </div>
 
-<!-- ================= 6. JAVASCRIPT DO GRÁFICO ================= -->
-<!-- Biblioteca responsável pelos gráficos. A versão fica fixa (4.4.1) para uma versão nova não quebrar o gráfico. -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+    <!-- ================= 6. JAVASCRIPT DO GRÁFICO ================= -->
+    <!-- Biblioteca responsável pelos gráficos. A versão fica fixa (4.4.1) para uma versão nova não quebrar o gráfico. -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 
-<script>
+    <script>
 
-    // Recebe os dados enviados pelo Python (função gerar_historico_financeiro do app.py).
-    // |tojson converte do Python para o formato que o JavaScript entende.
-    const historicoFinanceiro = {{ historico | tojson }};
+        // Recebe os dados enviados pelo Python (função gerar_historico_financeiro do app.py).
+        // |tojson converte do Python para o formato que o JavaScript entende.
+        const historicoFinanceiro = {{ historico | tojson }};
 
-    // Localiza o espaço onde o gráfico será desenhado
-    const areaDoGrafico = document.getElementById("graficoFinanceiro");
+        // Localiza o espaço onde o gráfico será desenhado
+        const areaDoGrafico = document.getElementById("graficoFinanceiro");
 
-    // Cria o gráfico
-    new Chart(areaDoGrafico, {
+        // Cria o gráfico
+        new Chart(areaDoGrafico, {
 
-        // Define o tipo de gráfico
-        type: "line",
+            // Define o tipo de gráfico
+            type: "line",
 
-        // Dados utilizados no gráfico
-        data: {
+            // Dados utilizados no gráfico
+            data: {
 
-            // Meses apresentados no eixo horizontal
-            labels: historicoFinanceiro.labels,
+                // Meses apresentados no eixo horizontal
+                labels: historicoFinanceiro.labels,
 
-            // Quatro linhas financeiras
-            datasets: [
+                // Quatro linhas financeiras
+                datasets: [
 
-                {
-                    label: "Receita",
-                    data: historicoFinanceiro.receita,
-                    borderColor: "#26865b",
-                    backgroundColor: "#26865b",
-                    tension: 0.3
-                },
+                    {
+                        label: "Receita",
+                        data: historicoFinanceiro.receita,
+                        borderColor: "#26865b",
+                        backgroundColor: "#26865b",
+                        tension: 0.3
+                    },
 
-                {
-                    label: "Custos",
-                    data: historicoFinanceiro.custos,
-                    borderColor: "#e09b36",
-                    backgroundColor: "#e09b36",
-                    tension: 0.3
-                },
+                    {
+                        label: "Custos",
+                        data: historicoFinanceiro.custos,
+                        borderColor: "#e09b36",
+                        backgroundColor: "#e09b36",
+                        tension: 0.3
+                    },
 
-                {
-                    label: "Despesas",
-                    data: historicoFinanceiro.despesas,
-                    borderColor: "#d65b55",
-                    backgroundColor: "#d65b55",
-                    tension: 0.3
-                },
+                    {
+                        label: "Despesas",
+                        data: historicoFinanceiro.despesas,
+                        borderColor: "#d65b55",
+                        backgroundColor: "#d65b55",
+                        tension: 0.3
+                    },
 
-                {
-                    label: "Resultado",
-                    data: historicoFinanceiro.resultado,
-                    borderColor: "#3979c6",
-                    backgroundColor: "#3979c6",
-                    tension: 0.3
-                }
+                    {
+                        label: "Resultado",
+                        data: historicoFinanceiro.resultado,
+                        borderColor: "#3979c6",
+                        backgroundColor: "#3979c6",
+                        tension: 0.3
+                    }
 
-            ]
-        },
-
-        // Configurações visuais
-        options: {
-
-            responsive: true,
-            maintainAspectRatio: false,
-
-            interaction: {
-                mode: "index",
-                intersect: false
+                ]
             },
 
-            plugins: {
+            // Configurações visuais
+            options: {
 
-                // Legenda abaixo do gráfico
-                legend: {
-                    position: "bottom"
+                responsive: true,
+                maintainAspectRatio: false,
+
+                interaction: {
+                    mode: "index",
+                    intersect: false
                 },
 
-                // Valores em reais ao passar o mouse
-                tooltip: {
-                    callbacks: {
-                        label: function (contexto) {
+                plugins: {
 
-                            const valor = contexto.parsed.y ?? 0;
+                    // Legenda abaixo do gráfico
+                    legend: {
+                        position: "bottom"
+                    },
 
-                            return contexto.dataset.label + ": " +
-                                valor.toLocaleString("pt-BR", {
+                    // Valores em reais ao passar o mouse
+                    tooltip: {
+                        callbacks: {
+                            label: function (contexto) {
+
+                                const valor = contexto.parsed.y ?? 0;
+
+                                return contexto.dataset.label + ": " +
+                                    valor.toLocaleString("pt-BR", {
+                                        style: "currency",
+                                        currency: "BRL"
+                                    });
+                            }
+                        }
+                    }
+                },
+
+                // Configuração do eixo vertical
+                scales: {
+
+                    y: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            callback: function (valor) {
+
+                                return Number(valor).toLocaleString("pt-BR", {
                                     style: "currency",
-                                    currency: "BRL"
+                                    currency: "BRL",
+                                    maximumFractionDigits: 0
                                 });
+
+                            }
                         }
                     }
+
                 }
-            },
-
-            // Configuração do eixo vertical
-            scales: {
-
-                y: {
-                    beginAtZero: true,
-
-                    ticks: {
-                        callback: function (valor) {
-
-                            return Number(valor).toLocaleString("pt-BR", {
-                                style: "currency",
-                                currency: "BRL",
-                                maximumFractionDigits: 0
-                            });
-
-                        }
-                    }
-                }
-
             }
-        }
-    });
+        });
 
-</script>
+    </script>
 </body>
 
 </html>
