@@ -38,6 +38,8 @@
     --shadow: 0 7px 28px rgba(30, 48, 36, .045);   /* sombra das caixas */
     --danger: #ad574e;          /* vermelho (excluir, erros) */
     --amber: #b18542;           /* amarelo escuro (avisos) */
+    --primary2: #171818;
+    --danger2: #883930; 
 }
 
 
@@ -297,6 +299,15 @@ a.button {                      /* links <a> com cara de botão */
 
 .button.primary:hover {
     background: var(--primary-hover);
+}
+.button.primary2 {
+    background: var(--danger);
+    border-color: var(--primary2);
+    color: var(--surface);
+}
+
+.button.primary2:hover {
+    background: var(--danger2);
 }
 
 .button.ghost {

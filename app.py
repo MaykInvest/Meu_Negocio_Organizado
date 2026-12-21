@@ -26,7 +26,7 @@ import unicodedata
 from datetime import date
 
 from dotenv import load_dotenv
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, flash, abort,  redirect, render_template, request, url_for
 from postgrest.exceptions import APIError      # erro que o Supabase devolve quando recusa algo
 from supabase import create_client
 
@@ -178,11 +178,18 @@ def texto_comparavel(texto):
     return " ".join((texto or "").lower().split())
 
 
-def produto_ja_existe(nome, marca):
-    linhas = supabase.table("produtos_loja").select("nome, marca").execute().data
-    alvo = (texto_comparavel(nome), texto_comparavel(marca))
-    return any((texto_comparavel(l["nome"]), texto_comparavel(l["marca"])) == alvo for l in linhas)
+def produto_ja_existe(nome, marca, ignorar_id=None):
+    """True se já existe um produto com esta combinação de nome + marca.
+    ignorar_id = ao EDITAR, o próprio produto não conta como repetido."""
+    linhas = supabase.table("produtos_loja").select("id, nome, marca").execute().data
+    alvo = (chave(nome), chave(marca))
+    return any((chave(l["nome"]), chave(l["marca"])) == alvo and l["id"] != ignorar_id for l in linhas)
 
+
+def buscar_produto(produto_id):
+    """Devolve a linha do banco com este id, ou None se não existir."""
+    linhas = supabase.table("produtos_loja").select("*").eq("id", produto_id).limit(1).execute().data
+    return linhas[0] if linhas else None
 
 def listar_sugestoes():
     """Valores que já existem no banco (as listinhas que aparecem ao digitar)."""
@@ -394,6 +401,66 @@ def excluir_despesa():
             else:
                 flash("Despesa não encontrada (ou sem permissão de exclusão no banco).", "erro")
     return redirect(url_for("financeiro"))
+
+# ---------- EDITAR PRODUTO  ->  "/produtos/<id>/editar"  ->  templates/novo_produto.html ----------
+@app.route("/produtos/<int:produto_id>/editar", methods=["GET", "POST"])
+def editar_produto(produto_id):
+    produto = buscar_produto(produto_id) or abort(404)       # 404 = produto não existe
+    valores, erros = produto, []                             # GET: os campos vêm com os dados atuais
+    voltar = url_for("produtos") + f"#produto-{produto_id}"  # volta para a mesma linha da tabela
+
+    if request.method == "POST":
+        valores = request.form
+        dados, erros = validar_produto(request.form)
+        if not erros and produto_ja_existe(dados["nome"], dados["marca"], ignorar_id=produto_id):
+            erros.append(f'Já existe outro produto "{dados["nome"]}" da marca "{dados["marca"]}".')
+
+        if not erros:
+            try:
+                resposta = supabase.table("produtos_loja").update(dados).eq("id", produto_id).execute()
+            except APIError as e:
+                if getattr(e, "code", None) == "23505" or "23505" in str(e):   # o banco recusou duplicado
+                    erros.append(f'Já existe outro produto "{dados["nome"]}" da marca "{dados["marca"]}".')
+                else:
+                    erros.append("Não foi possível salvar: " + str(getattr(e, "message", e)))
+            else:
+                if not resposta.data:
+                    erros.append("Não foi possível salvar (sem permissão de alteração no banco).")
+                else:
+                    flash(f'Produto "{dados["nome"]}" ({dados["marca"]}) atualizado com sucesso!')
+                    return redirect(voltar)
+
+    return render_template("novo_produto.html", valores=valores, erros=erros,
+                           titulo="Editar produto", subtitulo="Altere os dados e clique em salvar. Para remover o produto, use o botão Excluir.",
+                           botao="Salvar alterações", cancelar=voltar,
+                           excluir_url=url_for("excluir_produto", produto_id=produto_id),
+                           **listar_sugestoes())
+
+
+# ---------- EXCLUIR PRODUTO  ->  "/produtos/<id>/excluir"  ->  templates/confirmar_exclusao.html ----------
+# GET = mostra a pergunta "tem certeza?" | POST = o usuário confirmou, apaga de verdade
+@app.route("/produtos/<int:produto_id>/excluir", methods=["GET", "POST"])
+def excluir_produto(produto_id):
+    produto = buscar_produto(produto_id) or abort(404)
+
+    if request.method == "POST":
+        try:
+            resposta = supabase.table("produtos_loja").delete().eq("id", produto_id).execute()
+        except APIError as e:
+            if "23503" in str(e):                            # 23503 = existem registros ligados a este produto
+                flash("Não é possível excluir: este produto já tem registros ligados a ele (ex.: compras).", "erro")
+            else:
+                flash("Não foi possível excluir: " + str(getattr(e, "message", e)), "erro")
+            return redirect(url_for("editar_produto", produto_id=produto_id))
+
+        if not resposta.data:
+            flash("Não foi possível excluir (sem permissão de exclusão no banco).", "erro")
+            return redirect(url_for("editar_produto", produto_id=produto_id))
+
+        flash(f'Produto "{produto["nome"]}" ({produto["marca"]}) excluído.')
+        return redirect(url_for("produtos"))
+
+    return render_template("confirmar_exclusao.html", produto=produto)
 
 
 # ############################################################

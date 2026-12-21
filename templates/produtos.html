@@ -133,9 +133,9 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                 {% endfor %}
             </select>
         </div>
-        <button class="tiny" type="submit">Buscar</button>
+        <button class="button primary" type="submit">Buscar</button>
         {% if busca or categoria %}
-        <a class="tiny" href="{{ url_for('produtos') }}">Limpar</a>
+        <a class="button primary2" href="{{ url_for('produtos') }}">Limpar</a>
         {% endif %}
     </form>
     <p class="muted">Mostrando {{ produtos|length }} de {{ total_produtos }} produtos</p>
@@ -151,7 +151,7 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                     <th>Preço</th>
                     <th>Estoque</th>
                     <th>Situação</th>
-                    <th>Ajustar Estoque</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
