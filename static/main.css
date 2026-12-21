@@ -827,7 +827,7 @@ tbody tr:last-child td {        /* a última linha não tem borda embaixo */
     align-items: flex-end;
     margin: 14px 0 6px;
 }
-.busca-campo {gi
+.busca-campo {
     display: flex;
     flex-direction: column;
     gap: 4px;
