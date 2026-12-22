@@ -29,17 +29,24 @@
 
             <!-- BARRA DO TOPO -->
             <header class="topbar">
-                <span class="breadcrumb">Painel administrativo <span>/</span> Produtos <span>/</span> <b>Cadastrar</b></span>
+                <span class="breadcrumb">Painel administrativo <span>/</span> Produtos <span>/</span>
+                    <b>Cadastrar</b></span>
             </header>
 
             <main>
                 <div class="heading">
                     <div>
                         <p class="eyebrow">CATÁLOGO E ESTOQUE</p>
-                        <h1>Cadastrar produto</h1>
-                        <p class="muted">Preencha os dados e clique em cadastrar. Não é possível repetir a mesma combinação de nome e marca.</p>
+                        <h1>{{ titulo|default('Cadastrar produto') }}</h1>
+                        <p class="muted">{{ subtitulo|default('Preencha os dados e clique em cadastrar. Não é possível
+                            repetir a mesma combinação de nome e marca.') }}</p>
                     </div>
                 </div>
+
+                {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
+                <div class="alerta {{ 'erro' if categoria == 'erro' else 'sucesso' }}" role="status">{{ mensagem }}
+                </div>
+                {% endfor %}
 
                 {# Mensagens de erro: só aparecem se a lista "erros" tiver algo #}
                 {% if erros %}
@@ -54,56 +61,63 @@
 
                 <section class="panel">
                     <div class="panel-head">
-                        <div><h2>Dados do produto</h2><p>Todos os campos são obrigatórios.</p></div>
+                        <div>
+                            <h2>Dados do produto</h2>
+                            <p>Todos os campos são obrigatórios.</p>
+                        </div>
                     </div>
 
                     {# value="{{ valores.get('nome', '') }}" devolve o que a pessoa já digitou se der erro.
-                       list="lista-..." sugere os valores que já existem no banco (a digitação continua livre). #}
+                    list="lista-..." sugere os valores que já existem no banco (a digitação continua livre). #}
                     <form method="post" class="form-grid">
 
                         <label>Nome do produto
                             <input class="field" name="nome" type="text" maxlength="120" required
-                                   value="{{ valores.get('nome', '') }}">
+                                value="{{ valores.get('nome', '') }}">
                         </label>
 
                         <label>Marca
                             <input class="field" name="marca" type="text" list="lista-marcas" maxlength="60" required
-                                   value="{{ valores.get('marca', '') }}">
+                                value="{{ valores.get('marca', '') }}">
                         </label>
 
                         <label>Categoria
-                            <input class="field" name="categoria" type="text" list="lista-categorias" maxlength="60" required
-                                   value="{{ valores.get('categoria', '') }}">
+                            <input class="field" name="categoria" type="text" list="lista-categorias" maxlength="60"
+                                required value="{{ valores.get('categoria', '') }}">
                         </label>
 
                         <label>Fornecedor
-                            <input class="field" name="fornecedor" type="text" list="lista-fornecedores" maxlength="80" required
-                                   value="{{ valores.get('fornecedor', '') }}">
+                            <input class="field" name="fornecedor" type="text" list="lista-fornecedores" maxlength="80"
+                                required value="{{ valores.get('fornecedor', '') }}">
                         </label>
 
                         <label>Custo de compra (R$)
                             <input class="field" name="custo_compra" type="number" min="0" step="0.01" required
-                                   value="{{ valores.get('custo_compra', '') }}">
+                                value="{{ valores.get('custo_compra', '') }}">
                         </label>
 
                         <label>Custo de embalagem / insumos (R$)
-                            <input class="field" name="custo_embalagem_insumos" type="number" min="0" step="0.01" required
-                                   value="{{ valores.get('custo_embalagem_insumos', '') }}">
+                            <input class="field" name="custo_embalagem_insumos" type="number" min="0" step="0.01"
+                                required value="{{ valores.get('custo_embalagem_insumos', '') }}">
                         </label>
 
                         <label>Preço de venda (R$)
                             <input class="field" name="preco_venda" type="number" min="0.01" step="0.01" required
-                                   value="{{ valores.get('preco_venda', '') }}">
+                                value="{{ valores.get('preco_venda', '') }}">
                         </label>
 
                         <label>Quantidade em estoque
                             <input class="field" name="quantidade_estoque" type="number" min="0" step="1" required
-                                   value="{{ valores.get('quantidade_estoque', '') }}">
+                                value="{{ valores.get('quantidade_estoque', '') }}">
                         </label>
 
                         <div class="modal-actions full">
-                            <a class="button ghost" href="{{ url_for('produtos') }}">Cancelar</a>
-                            <button class="button primary" type="submit">Cadastrar produto</button>
+                            {% if excluir_url %}
+                            <a class="button primary2 botao-excluir" href="{{ excluir_url }}">Excluir</a>
+                            {% endif %}
+                            <a class="button ghost" href="{{ cancelar|default(url_for('produtos')) }}">Cancelar</a>
+                            <button class="button primary" type="submit">{{ botao|default('Cadastrar produto')
+                                }}</button>
                         </div>
                     </form>
 
@@ -117,7 +131,8 @@
                         {% for f in fornecedores %}<option value="{{ f }}">{% endfor %}
                     </datalist>
 
-                    <p class="note">Ao comparar nome e marca, o sistema ignora letras maiúsculas, acentos e espaços extras.</p>
+                    <p class="note">Ao comparar nome e marca, o sistema ignora letras maiúsculas, acentos e espaços
+                        extras.</p>
                 </section>
             </main>
 

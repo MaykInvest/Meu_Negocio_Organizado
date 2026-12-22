@@ -323,7 +323,47 @@ a.button {                      /* links <a> com cara de botão */
     border: 1px solid var(--border);
     font-size: 11px;
 }
+/* ----- Coluna "Ações" da tabela de produtos ----- */
+.acoes {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+}
 
+a.tiny {
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* ----- Botão "Estoque" que abre o campo ----- */
+.editar-estoque summary {
+    display: inline-block;
+    cursor: pointer;
+    list-style: none;          /* esconde a setinha */
+    white-space: nowrap;
+}
+
+.editar-estoque summary::-webkit-details-marker {
+    display: none;             /* esconde a setinha no Safari */
+}
+
+.editar-estoque .fechar,
+.editar-estoque[open] .abrir {
+    display: none;
+}
+
+.editar-estoque[open] .fechar {
+    display: inline;
+}
+
+.editar-estoque .estoque-form {
+    margin-top: 6px;
+}
+
+/* ----- Botão "Excluir" da tela de edição ----- */
+.botao-excluir {
+    margin-right: auto;        /* empurra o Excluir para a esquerda */
+}
 
 /* ============================================================
    6. CARTÕES DE NÚMEROS (os 4 do topo de Produtos e Financeiro)

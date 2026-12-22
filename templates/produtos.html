@@ -74,7 +74,8 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                 <!-- Mensagens do flash() do app.py (ex.: "Produto cadastrado"). Somem sozinhas em 5 segundos. -->
                 {% with mensagens = get_flashed_messages(with_categories=true) %}
                 {% for categoria, mensagem in mensagens %}
-                <div class="alerta {{ 'erro' if categoria == 'erro' else 'sucesso' }} flutuante" role="status">{{ mensagem }}</div>
+                <div class="alerta {{ 'erro' if categoria == 'erro' else 'sucesso' }} flutuante" role="status">{{
+                    mensagem }}</div>
                 {% endfor %}
                 {% endwith %}
 
@@ -84,7 +85,7 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                     <!-- todas essa variaveis vamos encontrar no app.py file,
                      return render_template("produtos.html", produtos=lista, 
                      unidades=unidades, repor=repor, valor_estoque=valor_estoque)-->
-                     <!-- Produtos, produtos=lista -->
+                    <!-- Produtos, produtos=lista -->
                     <article class="metric">
                         <div class="metric-label"><span>Produtos</span><i>▦</i></div>
                         <strong>{{ total_produtos }}</strong> {# |length = quantos itens tem a lista #}
@@ -112,94 +113,91 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                 </div>
 
                 <!-- Tabela de produtos (.panel = caixa branca) -->
-<section class="panel">
-    <div class="panel-head">
-        <div><h2>Lista de produtos</h2></div>
-    </div>
+                <section class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2>Lista de produtos</h2>
+                        </div>
+                    </div>
 
-    <!-- BUSCA: envia por GET para /?busca=...&categoria=... -->
-    <form method="get" action="{{ url_for('produtos') }}" class="busca-form" role="search">
-        <div class="busca-campo">
-            <label for="busca">Buscar pelo nome</label>
-            <input id="busca" class="field" type="search" name="busca" value="{{ busca }}"
-                   placeholder="Digite qualquer parte do nome...">
-        </div>
-        <div class="busca-campo">
-            <label for="categoria">Categoria</label>
-            <select id="categoria" class="field" name="categoria">
-                <option value="" {% if not categoria %}selected{% endif %}>Todas</option>
-                {% for c in categorias %}
-                <option value="{{ c }}" {% if c == categoria %}selected{% endif %}>{{ c }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <button class="button primary" type="submit">Buscar</button>
-        {% if busca or categoria %}
-        <a class="button primary2" href="{{ url_for('produtos') }}">Limpar</a>
-        {% endif %}
-    </form>
-    <p class="muted">Mostrando {{ produtos|length }} de {{ total_produtos }} produtos</p>
-
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Produto</th>
-                    <th>Marca</th>
-                    <th>Categoria</th>
-                    <th>Custo</th>
-                    <th>Preço</th>
-                    <th>Estoque</th>
-                    <th>Situação</th>
-                    <th>Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for p in produtos %}
-                <tr id="produto-{{ p.id }}">
-                    <td><strong>{{ p.nome }}</strong></td>
-                    <td>{{ p.marca }}</td>
-                    <td>{{ p.categoria }}</td>
-                    <td>{{ p.custo|brl }}</td>
-                    <td>{{ p.preco|brl }}</td>
-                    <td>{{ p.estoque }} un.</td>
-                    <td>
-                        {% if p.estoque <= 0 %}
-                        <span class="tag danger">Esgotado</span>
-                        {% elif p.estoque <= p.minimo %}
-                        <span class="tag warn">Repor</span>
-                        {% else %}
-                        <span class="tag">Disponível</span>
-                        {% endif %}
-                    </td>
-                    <td>
-                        <form method="post" action="{{ url_for('atualizar_estoque', produto_id=p.id) }}"
-                              class="estoque-form">
-                            <!-- guarda a busca atual para voltar a ela depois de salvar -->
-                            <input type="hidden" name="busca" value="{{ busca }}">
-                            <input type="hidden" name="categoria" value="{{ categoria }}">
-                            <input class="field" type="number" name="quantidade" min="0" step="1"
-                                   required value="{{ p.estoque }}"
-                                   aria-label="Nova quantidade de {{ p.nome }}">
-                            <button class="tiny" type="submit">Salvar</button>
-                        </form>
-                    </td>
-                </tr>
-                {% else %}
-                <tr>
-                    <td colspan="8" class="empty">
+                    <!-- BUSCA: envia por GET para /?busca=...&categoria=... -->
+                    <form method="get" action="{{ url_for('produtos') }}" class="busca-form" role="search">
+                        <div class="busca-campo">
+                            <label for="busca">Buscar pelo nome</label>
+                            <input id="busca" class="field" type="search" name="busca" value="{{ busca }}"
+                                placeholder="Digite qualquer parte do nome...">
+                        </div>
+                        <div class="busca-campo">
+                            <label for="categoria">Categoria</label>
+                            <select id="categoria" class="field" name="categoria">
+                                <option value="" {% if not categoria %}selected{% endif %}>Todas</option>
+                                {% for c in categorias %}
+                                <option value="{{ c }}" {% if c==categoria %}selected{% endif %}>{{ c }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button class="button primary" type="submit">Buscar</button>
                         {% if busca or categoria %}
-                        Nenhum produto encontrado{% if busca %} para "{{ busca }}"{% endif %}{% if categoria %} em {{ categoria }}{% endif %}. Tente outro termo ou escolha outra categoria.
-                        {% else %}
-                        Nenhum produto cadastrado ainda.
+                        <a class="button primary2" href="{{ url_for('produtos') }}">Limpar</a>
                         {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</section>
+                    </form>
+                    <p class="muted">Mostrando {{ produtos|length }} de {{ total_produtos }} produtos</p>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Produto</th>
+                                    <th>Marca</th>
+                                    <th>Categoria</th>
+                                    <th>Custo</th>
+                                    <th>Preço</th>
+                                    <th>Estoque</th>
+                                    <th>Situação</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in produtos %}
+                                <tr id="produto-{{ p.id }}">
+                                    <td><strong>{{ p.nome }}</strong></td>
+                                    <td>{{ p.marca }}</td>
+                                    <td>{{ p.categoria }}</td>
+                                    <td>{{ p.custo|brl }}</td>
+                                    <td>{{ p.preco|brl }}</td>
+                                    <td>{{ p.estoque }} un.</td>
+                                    <td>
+                                        {% if p.estoque <= 0 %} <span class="tag danger">Esgotado</span>
+                                            {% elif p.estoque <= p.minimo %} <span class="tag warn">Repor</span>
+                                                {% else %}
+                                                <span class="tag">Disponível</span>
+                                                {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="acoes">
+                                            <a class="tiny" href="{{ url_for('editar_produto', produto_id=p.id) }}">✎ Editar produto</a>
+
+                                            
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="8" class="empty">
+                                        {% if busca or categoria %}
+                                        Nenhum produto encontrado{% if busca %} para "{{ busca }}"{% endif %}{% if
+                                        categoria %} em {{ categoria }}{% endif %}. Tente outro termo ou escolha outra
+                                        categoria.
+                                        {% else %}
+                                        Nenhum produto cadastrado ainda.
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
             </main>
 
