@@ -4,21 +4,26 @@
 # Arquivos: app.py | .env (NUNCA no Git) | templates/*.html | static/main.css
 #
 # MAPA  (Ctrl+F por "PÁGINA:" para pular entre as seções)
-#   0. INÍCIO             conexão com o banco + 3 ajudantes
+#   0. INÍCIO                 conexão com o banco + ajudantes usados por várias páginas
 #   1. PÁGINA: VISÃO GERAL    "/"                       -> index.html
 #   2. PÁGINA: PRODUTOS       "/produtos"               -> produtos.html
-#                             "/produtos/<id>/estoque"  (botão Salvar da tabela)
-#   3. PÁGINA: NOVO PRODUTO   "/produtos/novo"          -> novo_produto.html
+#                             "/produtos/<id>/estoque"  (ajustar estoque)
+#   3. PÁGINA: NOVO PRODUTO   "/produtos/novo"          -> novo_produto.html  (cadastrar)
+#                             "/produtos/<id>/editar"   -> novo_produto.html  (o mesmo formulário, já preenchido)
+#                             "/produtos/<id>/excluir"  -> confirmar_exclusao.html
 #   4. PÁGINA: VENDAS         "/vendas"                 -> vendas.html
 #                             "/clientes/cadastrar"     (formulário da página)
 #   5. PÁGINA: FINANCEIRO     "/financeiro"             -> financeiro.html
 #                             "/adicionar_despesa" e "/excluir_despesa"
-#   6. FIM                liga o servidor
+#   6. FIM                    liga o servidor
 #
-# Como cada seção funciona (o mesmo padrão em todas):
-#   função listar_...()  = busca no Supabase
-#   @app.route(...)      = endereço da página; faz as contas e chama render_template
-#   flash("texto", "sucesso"/"erro") = mensagem que aparece na PRÓXIMA página
+# Dentro de cada página, a ordem é sempre a mesma:
+#   DADOS      = funções que buscam no Supabase (listar_...)
+#   AJUDANTES  = contas, filtros e validações daquela página
+#   TELA       = @app.route que abre o HTML com render_template
+#   AÇÕES      = @app.route dos botões e formulários (cadastrar, editar, excluir...)
+#
+# flash("texto", "sucesso"/"erro") = mensagem que aparece na PRÓXIMA página
 # ============================================================
 import math
 import os
@@ -26,15 +31,17 @@ import unicodedata
 from datetime import date
 
 from dotenv import load_dotenv
-from flask import Flask, flash, abort,  redirect, render_template, request, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, url_for
 from postgrest.exceptions import APIError      # erro que o Supabase devolve quando recusa algo
 from supabase import create_client
+
 
 
 # ############################################################
 # 0. INÍCIO  (conexão e ajudantes usados por várias páginas)
 # ############################################################
 
+# ---------- CONEXÃO ----------
 # O .env precisa ter: SUPABASE_URL, SUPABASE_KEY e FLASK_SECRET_KEY.
 # Se aparecer KeyError, falta uma dessas linhas. Nunca escreva a chave no código.
 load_dotenv()
@@ -43,6 +50,7 @@ app.secret_key = os.environ.get("FLASK_SECRET_KEY", "troque-esta-chave")   # o f
 supabase = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])
 
 
+# ---------- DINHEIRO ----------
 # No HTML:  {{ preco|brl }}  ->  R$ 1.234,50
 @app.template_filter("brl")
 def brl(valor):
@@ -50,6 +58,7 @@ def brl(valor):
     return "R$ " + texto.replace(",", "X").replace(".", ",").replace("X", ".")  # troca vírgula e ponto
 
 
+# ---------- NÚMEROS ----------
 def para_numero(texto):
     """'19,90' ou '19.90' -> 19.9. Devolve None se não for número."""
     try:
@@ -66,6 +75,8 @@ def inteiro(texto):
         return None
     return int(numero)
 
+
+# ---------- COMPARAR TEXTOS (busca de produtos e produto repetido) ----------
 def chave(texto):
     """Prepara um texto para comparar na busca: sem acento, minúsculo e com espaços normalizados."""
     sem_acento = unicodedata.normalize("NFKD", texto or "")
@@ -73,10 +84,13 @@ def chave(texto):
     return " ".join(sem_acento.casefold().split())
 
 
+
+
 # ############################################################
 # 1. PÁGINA: VISÃO GERAL   ->   "/"   ->   templates/index.html
 # ############################################################
 
+# ---------- TELA ----------
 @app.route("/")
 def index():
     # ESCREVA AQUI: busque os dados e faça as contas. Você já tem prontas, mais abaixo no arquivo:
@@ -86,12 +100,16 @@ def index():
     return render_template("index.html")
 
 
+
+
 # ############################################################
 # 2. PÁGINA: PRODUTOS   ->   "/produtos"   ->   templates/produtos.html
+# Usa também listar_sugestoes() (da seção 3).
 # ############################################################
 
-ESTOQUE_MINIMO = 5     # até esta quantidade o produto aparece como "Repor"
 
+# ---------- DADOS ----------
+ESTOQUE_MINIMO = 5     # até esta quantidade o produto aparece como "Repor"
 
 def listar_produtos():
     linhas = supabase.table("produtos_loja").select("*").order("nome").execute().data
@@ -106,6 +124,8 @@ def listar_produtos():
              "minimo": ESTOQUE_MINIMO}
             for l in linhas]
 
+
+# ---------- AJUDANTES (busca e filtro por categoria) ----------
 def filtrar_produtos(lista, busca="", categoria=""):
     """Devolve os produtos que contêm o texto no nome e (se escolhida) são da categoria."""
     termo = chave(busca)                  # "" = não filtra pelo nome
@@ -121,9 +141,7 @@ def url_produtos(busca="", categoria="", ancora=""):
     return url_for("produtos", _anchor=ancora or None, **filtros)
 
 
-
-@app.route("/")
-
+# ---------- TELA ----------
 @app.route("/produtos")
 def produtos():
     lista = listar_produtos()                                  # todos os produtos (cartões e total)
@@ -145,6 +163,8 @@ def produtos():
                            repor=repor,
                            valor_estoque=valor_estoque)
 
+
+# ---------- AÇÃO: AJUSTAR ESTOQUE ----------
 # Botão "Salvar" de cada linha. Define a NOVA QUANTIDADE TOTAL (tinha 10, digitou 7 -> fica 7).
 @app.route("/produtos/<int:produto_id>/estoque", methods=["POST"])
 def atualizar_estoque(produto_id):
@@ -169,15 +189,14 @@ def atualizar_estoque(produto_id):
                              f"produto-{produto_id}"))
 
 
+
+
 # ############################################################
 # 3. PÁGINA: NOVO PRODUTO   ->   "/produtos/novo"   ->   templates/novo_produto.html
+# Cadastrar, editar e excluir um produto.
 # ############################################################
 
-def texto_comparavel(texto):
-    """'  Sabonete   LUZ ' -> 'sabonete luz'  (para achar produto repetido)."""
-    return " ".join((texto or "").lower().split())
-
-
+# ---------- DADOS ----------
 def produto_ja_existe(nome, marca, ignorar_id=None):
     """True se já existe um produto com esta combinação de nome + marca.
     ignorar_id = ao EDITAR, o próprio produto não conta como repetido."""
@@ -191,6 +210,7 @@ def buscar_produto(produto_id):
     linhas = supabase.table("produtos_loja").select("*").eq("id", produto_id).limit(1).execute().data
     return linhas[0] if linhas else None
 
+
 def listar_sugestoes():
     """Valores que já existem no banco (as listinhas que aparecem ao digitar)."""
     linhas = supabase.table("produtos_loja").select("categoria, marca, fornecedor").execute().data
@@ -201,6 +221,7 @@ def listar_sugestoes():
             "fornecedores": sem_repetir("fornecedor")}
 
 
+# ---------- AJUDANTES (validação do formulário, usada ao cadastrar e ao editar) ----------
 def validar_produto(f):
     """Devolve (dados_prontos_para_o_banco, lista_de_erros)."""
     textos = {"nome": "o nome", "marca": "a marca", "categoria": "a categoria", "fornecedor": "o fornecedor"}
@@ -227,6 +248,7 @@ def validar_produto(f):
     return dados, erros
 
 
+# ---------- TELA: CADASTRAR  ->  "/produtos/novo"  ->  templates/novo_produto.html ----------
 # GET = mostra o formulário vazio | POST = recebe o formulário preenchido
 @app.route("/produtos/novo", methods=["GET", "POST"])
 def novo_produto():
@@ -253,156 +275,7 @@ def novo_produto():
     return render_template("novo_produto.html", valores=valores, erros=erros, **listar_sugestoes())
 
 
-# ############################################################
-# 4. PÁGINA: VENDAS   ->   "/vendas"   ->   templates/vendas.html
-# ############################################################
-
-# ATENÇÃO: dados de EXEMPLO. Enquanto não mudar, Receita, Custos e gráfico do Financeiro NÃO são reais.
-# TODO (equipe): quando existir a tabela de vendas, busque como em listar_produtos(), com as chaves:
-#                data, cliente, produto, quantidade, preco, custo
-def listar_vendas():
-    return [
-        {"data": "2026-12-03", "cliente": "Carla",  "produto": "Essência Floral 50ml",     "quantidade": 2, "preco": 129.90, "custo": 70.00},
-        {"data": "2026-12-08", "cliente": "Bruno",  "produto": "Perfume Amadeirado 100ml", "quantidade": 1, "preco": 189.90, "custo": 95.00},
-        {"data": "2026-12-12", "cliente": "Marina", "produto": "Sabonete Artesanal",       "quantidade": 5, "preco": 14.90,  "custo": 6.50},
-    ]
-
-
-@app.route("/vendas")
-def vendas():
-    lista = listar_vendas()
-    total = sum(v["quantidade"] * v["preco"] for v in lista)
-    return render_template("vendas.html", vendas=lista, total=total)
-
-
-CAMPOS_CLIENTE = ["nome", "cpf", "telefone", "data_nascimento",
-                  "cep", "rua", "numero", "bairro", "cidade", "estado", "complemento"]   # = nomes dos campos do formulário
-
-
-@app.route("/clientes/cadastrar", methods=["POST"])
-def cadastrar_cliente():
-    # Lê todos os campos de uma vez. Campo vazio vira None (NULL no banco).
-    dados = {campo: request.form.get(campo, "").strip() or None for campo in CAMPOS_CLIENTE}
-    if dados["estado"]:
-        dados["estado"] = dados["estado"].upper()
-
-    if not dados["nome"] or not dados["telefone"]:
-        flash("Nome e telefone são obrigatórios.", "erro")
-    else:
-        try:
-            supabase.table("clientes_loja").insert(dados).execute()
-        except APIError as e:
-            flash("Não foi possível cadastrar o cliente: " + str(e.message), "erro")
-        else:
-            flash(f'Cliente "{dados["nome"]}" cadastrado com sucesso!', "sucesso")
-    return redirect(url_for("vendas"))
-
-
-# ############################################################
-# 5. PÁGINA: FINANCEIRO   ->   "/financeiro"   ->   templates/financeiro.html
-# Usa também listar_vendas() (da seção 4).
-# ############################################################
-
-TIPOS_DESPESA = ["Fixa", "Variável"]     # os mesmos do <select> do financeiro.html
-
-
-def listar_despesas():
-    linhas = supabase.table("despesas").select("*").order("id", desc=True).execute().data   # mais nova primeiro
-    return [{"id": l["id"],
-             "descricao": l["descricao"],
-             "tipo": l["tipo"],
-             "valor": float(l["valor"] or 0),
-             "data": l.get("data") or (l.get("created_at") or "")[:10]}   # sem coluna de data: usa created_at
-            for l in linhas]
-
-
-def historico_12_meses(vendas_lista, despesas_lista):
-    """Dados do gráfico: 5 listas com 12 posições (uma por mês, do mais antigo ao atual)."""
-    # 1) monta os 12 meses como texto "AAAA-MM"
-    ano, mes = date.today().year, date.today().month
-    meses = []
-    for _ in range(12):
-        meses.insert(0, f"{ano}-{mes:02d}")
-        mes -= 1
-        if mes == 0:                      # passou de janeiro: volta para dezembro do ano anterior
-            mes, ano = 12, ano - 1
-
-    # 2) soma tudo no mês certo (a data "2026-12-08" -> mês "2026-12" = primeiros 7 caracteres)
-    receita = dict.fromkeys(meses, 0)
-    custos = dict.fromkeys(meses, 0)
-    despesas = dict.fromkeys(meses, 0)
-    for v in vendas_lista:
-        m = v["data"][:7]
-        if m in receita:                  # data fora dos 12 meses não entra
-            receita[m] += v["quantidade"] * v["preco"]
-            custos[m] += v["quantidade"] * v["custo"]
-    for d in despesas_lista:
-        m = d["data"][:7]
-        if m in despesas:
-            despesas[m] += d["valor"]
-
-    # 3) devolve no formato do gráfico (Chart.js)
-    return {"labels": [m[5:] + "/" + m[:4] for m in meses],            # "2026-12" -> "12/2026"
-            "receita": [round(receita[m], 2) for m in meses],
-            "custos": [round(custos[m], 2) for m in meses],
-            "despesas": [round(despesas[m], 2) for m in meses],
-            "resultado": [round(receita[m] - custos[m] - despesas[m], 2) for m in meses]}
-
-
-@app.route("/financeiro")
-def financeiro():
-    vendas_lista = listar_vendas()
-    despesas_lista = listar_despesas()
-    receita = sum(v["quantidade"] * v["preco"] for v in vendas_lista)   # quanto entrou
-    custos = sum(v["quantidade"] * v["custo"] for v in vendas_lista)    # quanto custou o que foi vendido
-    despesas = sum(d["valor"] for d in despesas_lista)                  # internet, anúncios...
-    return render_template("financeiro.html",
-                           receita=receita, custos=custos, despesas=despesas,
-                           resultado=receita - custos - despesas,
-                           lista_despesas=despesas_lista,
-                           historico=historico_12_meses(vendas_lista, despesas_lista))
-
-
-@app.route("/adicionar_despesa", methods=["POST"])
-def adicionar_despesa():
-    descricao = request.form.get("descricao", "").strip()
-    tipo = request.form.get("tipo", "")
-    valor = para_numero(request.form.get("valor"))
-
-    if not descricao:
-        flash("Informe a descrição da despesa.", "erro")
-    elif tipo not in TIPOS_DESPESA:
-        flash("Escolha o tipo da despesa (Fixa ou Variável).", "erro")
-    elif valor is None or valor <= 0:
-        flash("O valor da despesa precisa ser maior que zero.", "erro")
-    else:
-        try:
-            supabase.table("despesas").insert({"descricao": descricao, "tipo": tipo, "valor": round(valor, 2)}).execute()
-        except APIError as e:
-            flash("Não foi possível salvar a despesa: " + str(e.message), "erro")
-        else:
-            flash(f'Despesa "{descricao}" adicionada.', "sucesso")
-    return redirect(url_for("financeiro"))
-
-
-@app.route("/excluir_despesa", methods=["POST"])
-def excluir_despesa():
-    id_despesa = request.form.get("id", type=int)        # o id vem do campo escondido; None se inválido
-    if id_despesa is None:
-        flash("Despesa inválida.", "erro")
-    else:
-        try:
-            resposta = supabase.table("despesas").delete().eq("id", id_despesa).execute()
-        except APIError as e:
-            flash("Não foi possível excluir: " + str(e.message), "erro")
-        else:
-            if resposta.data:
-                flash(f'Despesa "{resposta.data[0]["descricao"]}" excluída.', "sucesso")
-            else:
-                flash("Despesa não encontrada (ou sem permissão de exclusão no banco).", "erro")
-    return redirect(url_for("financeiro"))
-
-# ---------- EDITAR PRODUTO  ->  "/produtos/<id>/editar"  ->  templates/novo_produto.html ----------
+# ---------- TELA: EDITAR  ->  "/produtos/<id>/editar"  ->  templates/novo_produto.html ----------
 @app.route("/produtos/<int:produto_id>/editar", methods=["GET", "POST"])
 def editar_produto(produto_id):
     produto = buscar_produto(produto_id) or abort(404)       # 404 = produto não existe
@@ -437,7 +310,7 @@ def editar_produto(produto_id):
                            **listar_sugestoes())
 
 
-# ---------- EXCLUIR PRODUTO  ->  "/produtos/<id>/excluir"  ->  templates/confirmar_exclusao.html ----------
+# ---------- TELA: EXCLUIR  ->  "/produtos/<id>/excluir"  ->  templates/confirmar_exclusao.html ----------
 # GET = mostra a pergunta "tem certeza?" | POST = o usuário confirmou, apaga de verdade
 @app.route("/produtos/<int:produto_id>/excluir", methods=["GET", "POST"])
 def excluir_produto(produto_id):
@@ -463,9 +336,176 @@ def excluir_produto(produto_id):
     return render_template("confirmar_exclusao.html", produto=produto)
 
 
+
+
+# ############################################################
+# 4. PÁGINA: VENDAS   ->   "/vendas"   ->   templates/vendas.html
+# ############################################################
+
+# ---------- DADOS ----------
+# ATENÇÃO: dados de EXEMPLO. Enquanto não mudar, Receita, Custos e gráfico do Financeiro NÃO são reais.
+# TODO (equipe): quando existir a tabela de vendas, busque como em listar_produtos(), com as chaves:
+#                data, cliente, produto, quantidade, preco, custo
+def listar_vendas():
+    return [
+        {"data": "2026-12-03", "cliente": "Carla",  "produto": "Essência Floral 50ml",     "quantidade": 2, "preco": 129.90, "custo": 70.00},
+        {"data": "2026-12-08", "cliente": "Bruno",  "produto": "Perfume Amadeirado 100ml", "quantidade": 1, "preco": 189.90, "custo": 95.00},
+        {"data": "2026-12-12", "cliente": "Marina", "produto": "Sabonete Artesanal",       "quantidade": 5, "preco": 14.90,  "custo": 6.50},
+    ]
+
+
+# ---------- TELA ----------
+@app.route("/vendas")
+def vendas():
+    lista = listar_vendas()
+    total = sum(v["quantidade"] * v["preco"] for v in lista)
+    return render_template("vendas.html", vendas=lista, total=total)
+
+
+# ---------- AÇÃO: CADASTRAR CLIENTE ----------
+CAMPOS_CLIENTE = ["nome", "cpf", "telefone", "data_nascimento",
+                  "cep", "rua", "numero", "bairro", "cidade", "estado", "complemento"]   # = nomes dos campos do formulário
+
+
+@app.route("/clientes/cadastrar", methods=["POST"])
+def cadastrar_cliente():
+    # Lê todos os campos de uma vez. Campo vazio vira None (NULL no banco).
+    dados = {campo: request.form.get(campo, "").strip() or None for campo in CAMPOS_CLIENTE}
+    if dados["estado"]:
+        dados["estado"] = dados["estado"].upper()
+
+    if not dados["nome"] or not dados["telefone"]:
+        flash("Nome e telefone são obrigatórios.", "erro")
+    else:
+        try:
+            supabase.table("clientes_loja").insert(dados).execute()
+        except APIError as e:
+            flash("Não foi possível cadastrar o cliente: " + str(e.message), "erro")
+        else:
+            flash(f'Cliente "{dados["nome"]}" cadastrado com sucesso!', "sucesso")
+    return redirect(url_for("vendas"))
+
+
+
+
+# ############################################################
+# 5. PÁGINA: FINANCEIRO   ->   "/financeiro"   ->   templates/financeiro.html
+# Usa também listar_vendas() (da seção 4).
+# ############################################################
+
+
+# ---------- DADOS ----------
+TIPOS_DESPESA = ["Fixa", "Variável"]     # os mesmos do <select> do financeiro.html
+
+
+def listar_despesas():
+    linhas = supabase.table("despesas").select("*").order("id", desc=True).execute().data   # mais nova primeiro
+    return [{"id": l["id"],
+             "descricao": l["descricao"],
+             "tipo": l["tipo"],
+             "valor": float(l["valor"] or 0),
+             "data": l.get("data") or (l.get("created_at") or "")[:10]}   # sem coluna de data: usa created_at
+            for l in linhas]
+
+
+# ---------- AJUDANTES (gráfico) ----------
+def historico_12_meses(vendas_lista, despesas_lista):
+    """Dados do gráfico: 5 listas com 12 posições (uma por mês, do mais antigo ao atual)."""
+    # 1) monta os 12 meses como texto "AAAA-MM"
+    ano, mes = date.today().year, date.today().month
+    meses = []
+    for _ in range(12):
+        meses.insert(0, f"{ano}-{mes:02d}")
+        mes -= 1
+        if mes == 0:                      # passou de janeiro: volta para dezembro do ano anterior
+            mes, ano = 12, ano - 1
+
+    # 2) soma tudo no mês certo (a data "2026-12-08" -> mês "2026-12" = primeiros 7 caracteres)
+    receita = dict.fromkeys(meses, 0)
+    custos = dict.fromkeys(meses, 0)
+    despesas = dict.fromkeys(meses, 0)
+    for v in vendas_lista:
+        m = v["data"][:7]
+        if m in receita:                  # data fora dos 12 meses não entra
+            receita[m] += v["quantidade"] * v["preco"]
+            custos[m] += v["quantidade"] * v["custo"]
+    for d in despesas_lista:
+        m = d["data"][:7]
+        if m in despesas:
+            despesas[m] += d["valor"]
+
+    # 3) devolve no formato do gráfico (Chart.js)
+    return {"labels": [m[5:] + "/" + m[:4] for m in meses],            # "2026-12" -> "12/2026"
+            "receita": [round(receita[m], 2) for m in meses],
+            "custos": [round(custos[m], 2) for m in meses],
+            "despesas": [round(despesas[m], 2) for m in meses],
+            "resultado": [round(receita[m] - custos[m] - despesas[m], 2) for m in meses]}
+
+
+# ---------- TELA ----------
+@app.route("/financeiro")
+def financeiro():
+    vendas_lista = listar_vendas()
+    despesas_lista = listar_despesas()
+    receita = sum(v["quantidade"] * v["preco"] for v in vendas_lista)   # quanto entrou
+    custos = sum(v["quantidade"] * v["custo"] for v in vendas_lista)    # quanto custou o que foi vendido
+    despesas = sum(d["valor"] for d in despesas_lista)                  # internet, anúncios...
+    return render_template("financeiro.html",
+                           receita=receita, custos=custos, despesas=despesas,
+                           resultado=receita - custos - despesas,
+                           lista_despesas=despesas_lista,
+                           historico=historico_12_meses(vendas_lista, despesas_lista))
+
+
+# ---------- AÇÃO: ADICIONAR DESPESA ----------
+@app.route("/adicionar_despesa", methods=["POST"])
+def adicionar_despesa():
+    descricao = request.form.get("descricao", "").strip()
+    tipo = request.form.get("tipo", "")
+    valor = para_numero(request.form.get("valor"))
+
+    if not descricao:
+        flash("Informe a descrição da despesa.", "erro")
+    elif tipo not in TIPOS_DESPESA:
+        flash("Escolha o tipo da despesa (Fixa ou Variável).", "erro")
+    elif valor is None or valor <= 0:
+        flash("O valor da despesa precisa ser maior que zero.", "erro")
+    else:
+        try:
+            supabase.table("despesas").insert({"descricao": descricao, "tipo": tipo, "valor": round(valor, 2)}).execute()
+        except APIError as e:
+            flash("Não foi possível salvar a despesa: " + str(e.message), "erro")
+        else:
+            flash(f'Despesa "{descricao}" adicionada.', "sucesso")
+    return redirect(url_for("financeiro"))
+
+
+# ---------- AÇÃO: EXCLUIR DESPESA ----------
+@app.route("/excluir_despesa", methods=["POST"])
+def excluir_despesa():
+    id_despesa = request.form.get("id", type=int)        # o id vem do campo escondido; None se inválido
+    if id_despesa is None:
+        flash("Despesa inválida.", "erro")
+    else:
+        try:
+            resposta = supabase.table("despesas").delete().eq("id", id_despesa).execute()
+        except APIError as e:
+            flash("Não foi possível excluir: " + str(e.message), "erro")
+        else:
+            if resposta.data:
+                flash(f'Despesa "{resposta.data[0]["descricao"]}" excluída.', "sucesso")
+            else:
+                flash("Despesa não encontrada (ou sem permissão de exclusão no banco).", "erro")
+    return redirect(url_for("financeiro"))
+
+
+
+
 # ############################################################
 # 6. FIM  (liga o servidor)
 # ############################################################
+
+
 if __name__ == "__main__":
     # debug só liga com FLASK_DEBUG=1 no .env. NUNCA em produção (deixa rodar código pelo navegador).
     app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

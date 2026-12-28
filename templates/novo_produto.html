@@ -1,3 +1,24 @@
+{#
+============================================================
+novo_produto.html -> FORMULÁRIO DE PRODUTO, usado por DUAS páginas:
+  "/produtos/novo"          cadastrar   (app.py: def novo_produto)
+  "/produtos/<id>/editar"   editar      (app.py: def editar_produto)
+
+Recebe do app.py (seção 3):
+  valores                               o que aparece dentro dos campos
+  erros                                 lista de problemas do formulário
+  marcas, categorias, fornecedores      sugestões que aparecem ao digitar
+  titulo, subtitulo, botao, cancelar,
+  excluir_url                           só ao EDITAR (ao cadastrar, vale o texto do "default")
+
+MAPA DESTE ARQUIVO (de cima para baixo):
+1. Início do HTML e link do CSS
+2. Menu lateral
+3. Barra do topo
+4. Conteúdo: título, mensagens, erros e formulário
+5. Rodapé
+============================================================
+#}
 <!doctype html>
 <html lang="pt-BR">
 
@@ -11,15 +32,16 @@
 <body>
     <div class="shell">
 
-        <!-- MENU LATERAL (igual ao das outras páginas; "Produtos" fica destacado) -->
+        <!-- ================= 2. MENU LATERAL ================= -->
+        {# Igual ao das outras páginas; aqui "Produtos" fica destacado (classe "active"). #}
         <aside class="sidebar">
             <div class="brand"><span class="brand-mark">✳</span>
                 <div><strong>Nexo <em>Gestão</em></strong><small>CONTROLE INTELIGENTE</small></div>
             </div>
             <p class="nav-label">GERENCIAMENTO</p>
             <nav aria-label="Navegação principal">
-                <a class="nav active" href="{{ url_for('index') }}">◎<span>Visão geral</span></a>
-                <a class="nav" href="{{ url_for('produtos') }}">▦<span>Produtos</span></a>
+                <a class="nav" href="{{ url_for('index') }}">◎<span>Visão geral</span></a>
+                <a class="nav active" href="{{ url_for('produtos') }}">▦<span>Produtos</span></a>
                 <a class="nav" href="{{ url_for('vendas') }}">↗<span>Vendas</span></a>
                 <a class="nav" href="{{ url_for('financeiro') }}">◈<span>Financeiro</span></a>
             </nav>
@@ -27,13 +49,16 @@
 
         <div class="main">
 
-            <!-- BARRA DO TOPO -->
+            <!-- ================= 3. BARRA DO TOPO ================= -->
             <header class="topbar">
                 <span class="breadcrumb">Painel administrativo <span>/</span> Produtos <span>/</span>
                     <b>Cadastrar</b></span>
             </header>
 
+            <!-- ================= 4. CONTEÚDO ================= -->
             <main>
+
+                <!-- Título da página -->
                 <div class="heading">
                     <div>
                         <p class="eyebrow">CATÁLOGO E ESTOQUE</p>
@@ -43,9 +68,9 @@
                     </div>
                 </div>
 
+                <!-- Mensagens do flash() do app.py -->
                 {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
-                <div class="alerta {{ 'erro' if categoria == 'erro' else 'sucesso' }}" role="status">{{ mensagem }}
-                </div>
+                <div class="alerta {{ 'erro' if categoria == 'erro' else 'sucesso' }}" role="status">{{ mensagem }}</div>
                 {% endfor %}
 
                 {# Mensagens de erro: só aparecem se a lista "erros" tiver algo #}
@@ -59,6 +84,7 @@
                 </div>
                 {% endif %}
 
+                <!-- ===== FORMULÁRIO (.panel = caixa branca) ===== -->
                 <section class="panel">
                     <div class="panel-head">
                         <div>
@@ -111,16 +137,17 @@
                                 value="{{ valores.get('quantidade_estoque', '') }}">
                         </label>
 
+                        <!-- Botões. "Excluir" só aparece ao editar -->
                         <div class="modal-actions full">
                             {% if excluir_url %}
                             <a class="button primary2 botao-excluir" href="{{ excluir_url }}">Excluir</a>
                             {% endif %}
                             <a class="button ghost" href="{{ cancelar|default(url_for('produtos')) }}">Cancelar</a>
-                            <button class="button primary" type="submit">{{ botao|default('Cadastrar produto')
-                                }}</button>
+                            <button class="button primary" type="submit">{{ botao|default('Cadastrar produto') }}</button>
                         </div>
                     </form>
 
+                    <!-- Sugestões: ligadas aos campos pelo list="lista-..." -->
                     <datalist id="lista-marcas">
                         {% for m in marcas %}<option value="{{ m }}">{% endfor %}
                     </datalist>
@@ -136,6 +163,7 @@
                 </section>
             </main>
 
+            <!-- ================= 5. RODAPÉ ================= -->
             <footer>© Meu Negócio Organizado</footer>
         </div>
     </div>
