@@ -33,7 +33,7 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
     <div class="shell">
 
         <!-- ================= 2. MENU LATERAL ================= -->
-        {# ATENÇÃO: este menu é IGUAL nas páginas (produtos, novo_produto, vendas, financeiro).
+        {# ATENÇÃO: este menu é IGUAL nas páginas (index, produtos, novo_produto, vendas, financeiro).
         Se mudar o menu aqui, mude também nos outros arquivos.
         Em cada página, só o link da PRÓPRIA página tem a classe "active" (item destacado). #}
         <aside class="sidebar">
@@ -44,10 +44,10 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
             <p class="nav-label">GERENCIAMENTO</p>
 
             <nav aria-label="Navegação principal">
-                <a class="nav active" href="{{ url_for('index') }}">◎<span>Visão geral</span></a>
+                <a class="nav" href="{{ url_for('index') }}">◎<span>Visão geral</span></a>
                 <a class="nav" href="{{ url_for('produtos') }}">▦<span>Produtos</span></a>
                 <a class="nav" href="{{ url_for('vendas') }}">↗<span>Vendas</span></a>
-                <a class="nav" href="{{ url_for('financeiro') }}">◈<span>Financeiro</span></a>
+                <a class="nav active" href="{{ url_for('financeiro') }}">◈<span>Financeiro</span></a>
             </nav>
         </aside>
 
@@ -73,8 +73,7 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                 <!-- Mensagens do flash() do app.py (ex.: "Despesa adicionada"). Somem sozinhas em 5 segundos. -->
                 {% with mensagens = get_flashed_messages(with_categories=true) %}
                 {% for categoria, mensagem in mensagens %}
-                <div class="alerta {{ 'erro' if categoria == 'erro' else 'sucesso' }} flutuante" role="status">{{
-                    mensagem }}</div>
+                <div class="alerta {{ 'erro' if categoria == 'erro' else 'sucesso' }} flutuante" role="status">{{ mensagem }}</div>
                 {% endfor %}
                 {% endwith %}
 
@@ -84,7 +83,8 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                     gráfico não são reais.
                 </div>
 
-                <!-- Cartões: receita, custos, despesas e resultado (.metrics = grade, .metric = cartão) -->
+
+                <!-- ===== CARTÕES: receita, custos, despesas e resultado (.metrics = grade, .metric = cartão) ===== -->
                 <div class="metrics">
                     <article class="metric">
                         <div class="metric-label"><span>Receita</span><i>▥</i></div>
@@ -108,7 +108,8 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                     </article>
                 </div>
 
-                <!-- GRÁFICO DE EVOLUÇÃO FINANCEIRA -->
+
+                <!-- ===== GRÁFICO DE EVOLUÇÃO FINANCEIRA ===== -->
                 <section class="panel chart-panel">
 
                     <div class="panel-head">
@@ -126,7 +127,8 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
 
                 </section>
 
-                <!-- Tabela de despesas (.panel = caixa branca) -->
+
+                <!-- ===== DESPESAS: formulário e tabela (.panel = caixa branca) ===== -->
                 <section class="panel">
                     <div class="panel-head">
                         <div>
@@ -134,6 +136,7 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                             <p>{{ lista_despesas|length }} lançamentos</p>
                         </div>
                     </div>
+
                     <!-- Formulário: envia para a função adicionar_despesa do app.py -->
                     <form class="form-despesa" action="{{ url_for('adicionar_despesa') }}" method="POST">
                         <div class="campo-despesa">
@@ -156,6 +159,8 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                         </div>
                         <button class="btn-adicionar" type="submit">Adicionar despesa</button>
                     </form>
+
+                    <!-- Tabela de despesas -->
                     <div class="table-wrap">
                         <table>
                             <thead>
@@ -168,7 +173,7 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                             </thead>
                             <tbody>
                                 {# FOR: repete a linha <tr> para cada despesa. d = a despesa da volta atual. #}
-                                    {% for d in lista_despesas %}
+                                {% for d in lista_despesas %}
                                 <tr>
                                     <td><strong>{{ d.descricao }}</strong></td>
                                     <td>{{ d.tipo }}</td>
@@ -179,8 +184,7 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
                                         <form class="form-excluir" action="{{ url_for('excluir_despesa') }}"
                                             method="POST"
                                             onsubmit="return confirm('Excluir esta despesa? Isso não pode ser desfeito.')">
-                                            <input type="hidden" name="id" value="{{ d.id }}"> {# campo escondido: qual
-                                            despesa apagar #}
+                                            <input type="hidden" name="id" value="{{ d.id }}"> {# campo escondido: qual despesa apagar #}
                                             <button class="btn-excluir" type="submit">Excluir</button>
                                         </form>
                                     </td>
@@ -210,7 +214,7 @@ Regra: nunca escreva o símbolo de fechar comentário do Jinja dentro de um come
 
     <script>
 
-        // Recebe os dados enviados pelo Python (função gerar_historico_financeiro do app.py).
+        // Recebe os dados enviados pelo Python (função historico_12_meses do app.py).
         // |tojson converte do Python para o formato que o JavaScript entende.
         const historicoFinanceiro = {{ historico | tojson }};
 

@@ -11,10 +11,11 @@
      6. Cartões de números (.metrics / .metric)
      7. Caixas brancas (.panel) e tabelas
      8. Etiquetas de estoque (.tag)
-     9. Formulários (produto, cliente, ajuste de estoque)
+     9. Formulários (produto e cliente)
     10. Avisos e mensagens (.alerta)
-    11. Financeiro: gráfico e despesas
-    12. Telas menores (tablet e celular)
+    11. Produtos: busca, coluna "Ações", ajuste de estoque e botão Excluir
+    12. Financeiro: gráfico e despesas
+    13. Telas menores (tablet e celular)
    ============================================================ */
 
 
@@ -38,8 +39,8 @@
     --shadow: 0 7px 28px rgba(30, 48, 36, .045);   /* sombra das caixas */
     --danger: #ad574e;          /* vermelho (excluir, erros) */
     --amber: #b18542;           /* amarelo escuro (avisos) */
-    --primary2: #171818;
-    --danger2: #883930; 
+    --primary2: #171818;        /* preto (borda do botão vermelho .primary2) */
+    --danger2: #883930;         /* vermelho mais escuro, ao passar o mouse */
 }
 
 
@@ -274,8 +275,8 @@ h2 {
 
 /* ============================================================
    5. BOTÕES
-   .button.primary = verde cheio | .button.ghost = branco com borda
-   .tiny = botão pequeno (Salvar do estoque)
+   .button.primary = verde cheio | .button.primary2 = vermelho cheio | .button.ghost = branco com borda
+   .tiny = botão pequeno (dentro das tabelas)
    ============================================================ */
 .button {
     border-radius: 9px;
@@ -300,6 +301,7 @@ a.button {                      /* links <a> com cara de botão */
 .button.primary:hover {
     background: var(--primary-hover);
 }
+
 .button.primary2 {
     background: var(--danger);
     border-color: var(--primary2);
@@ -323,47 +325,7 @@ a.button {                      /* links <a> com cara de botão */
     border: 1px solid var(--border);
     font-size: 11px;
 }
-/* ----- Coluna "Ações" da tabela de produtos ----- */
-.acoes {
-    display: flex;
-    gap: 6px;
-    align-items: flex-start;
-}
 
-a.tiny {
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-/* ----- Botão "Estoque" que abre o campo ----- */
-.editar-estoque summary {
-    display: inline-block;
-    cursor: pointer;
-    list-style: none;          /* esconde a setinha */
-    white-space: nowrap;
-}
-
-.editar-estoque summary::-webkit-details-marker {
-    display: none;             /* esconde a setinha no Safari */
-}
-
-.editar-estoque .fechar,
-.editar-estoque[open] .abrir {
-    display: none;
-}
-
-.editar-estoque[open] .fechar {
-    display: inline;
-}
-
-.editar-estoque .estoque-form {
-    margin-top: 6px;
-}
-
-/* ----- Botão "Excluir" da tela de edição ----- */
-.botao-excluir {
-    margin-right: auto;        /* empurra o Excluir para a esquerda */
-}
 
 /* ============================================================
    6. CARTÕES DE NÚMEROS (os 4 do topo de Produtos e Financeiro)
@@ -573,19 +535,6 @@ tbody tr:last-child td {        /* a última linha não tem borda embaixo */
     margin-top: 23px;
 }
 
-/* Ajuste de estoque: campo pequeno + botão Salvar, na mesma linha da tabela */
-.estoque-form {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-}
-
-.estoque-form .field {
-    width: 84px;
-    padding: 6px 8px;
-    font-size: 12px;
-}
-
 
 /* ============================================================
    10. AVISOS E MENSAGENS
@@ -639,7 +588,98 @@ tbody tr:last-child td {        /* a última linha não tem borda embaixo */
 
 
 /* ============================================================
-   11. FINANCEIRO: GRÁFICO E DESPESAS
+   11. PRODUTOS: BUSCA, COLUNA "AÇÕES", ESTOQUE E BOTÃO EXCLUIR
+   ============================================================ */
+
+/* ----- Formulário de busca ----- */
+.busca-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+    margin: 14px 0 6px;
+}
+
+.busca-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 240px;
+}
+
+.busca-campo label {
+    font-size: 13px;
+    color: #6b6f78;
+}
+
+.busca-form select.field {
+    max-width: 260px;
+}
+
+.busca-form .tiny {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* ----- Coluna "Ações" da tabela de produtos ----- */
+.acoes {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+}
+
+a.tiny {
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* Ajuste de estoque: campo pequeno + botão Salvar, na mesma linha da tabela */
+.estoque-form {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.estoque-form .field {
+    width: 84px;
+    padding: 6px 8px;
+    font-size: 12px;
+}
+
+/* ----- Botão "Estoque" que abre o campo ----- */
+.editar-estoque summary {
+    display: inline-block;
+    cursor: pointer;
+    list-style: none;          /* esconde a setinha */
+    white-space: nowrap;
+}
+
+.editar-estoque summary::-webkit-details-marker {
+    display: none;             /* esconde a setinha no Safari */
+}
+
+.editar-estoque .fechar,
+.editar-estoque[open] .abrir {
+    display: none;
+}
+
+.editar-estoque[open] .fechar {
+    display: inline;
+}
+
+.editar-estoque .estoque-form {
+    margin-top: 6px;
+}
+
+/* ----- Botão "Excluir" da tela de edição ----- */
+.botao-excluir {
+    margin-right: auto;        /* empurra o Excluir para a esquerda */
+}
+
+
+/* ============================================================
+   12. FINANCEIRO: GRÁFICO E DESPESAS
    ============================================================ */
 
 /* ----- Gráfico ----- */
@@ -756,7 +796,7 @@ tbody tr:last-child td {        /* a última linha não tem borda embaixo */
 
 
 /* ============================================================
-   12. TELAS MENORES
+   13. TELAS MENORES
    @media (max-width: X) = as regras de dentro só valem em telas de até X pixels
    ============================================================ */
 
@@ -790,7 +830,7 @@ tbody tr:last-child td {        /* a última linha não tem borda embaixo */
     }
 
     .sidebar nav {
-        grid-template-columns: repeat(3, 1fr);   /* os 3 links lado a lado */
+        grid-template-columns: repeat(3, 1fr);   /* 3 links por linha */
     }
 
     .nav {
@@ -868,31 +908,4 @@ tbody tr:last-child td {        /* a última linha não tem borda embaixo */
     .metrics {
         grid-template-columns: 1fr;
     }
-}
-
-/* ----- Formulário de busca ----- */
-.busca-form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: flex-end;
-    margin: 14px 0 6px;
-}
-.busca-campo {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    flex: 1 1 240px;
-}
-.busca-campo label {
-    font-size: 13px;
-    color: #6b6f78;
-}
-.busca-form select.field {
-    max-width: 260px;
-}
-.busca-form .tiny {
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
 }
